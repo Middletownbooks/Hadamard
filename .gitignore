@@ -149,3 +149,6 @@ logs/m2/q523_repro_m2r.out
 logs/bt/calib/calib_work/
 logs/bt/census/*.structs_*.json*
 logs/bt/census2/*.structs_*.json*
+
+# compiled helper for theory/ldpc (built on import by qlib.py)
+theory/ldpc/libqcode.so

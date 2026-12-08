@@ -7,7 +7,11 @@ from math import gcd
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-_lib = ctypes.CDLL(os.path.join(HERE, 'libqcode.so'))
+_so, _src = os.path.join(HERE, 'libqcode.so'), os.path.join(HERE, 'qcode.c')
+if not os.path.exists(_so) or os.path.getmtime(_so) < os.path.getmtime(_src):
+    import subprocess
+    subprocess.check_call(['gcc', '-O3', '-march=native', '-fPIC', '-shared', '-o', _so, _src])
+_lib = ctypes.CDLL(_so)
 IP = np.ctypeslib.ndpointer(dtype=np.int32, flags='C_CONTIGUOUS')
 UP = np.ctypeslib.ndpointer(dtype=np.uint64, flags='C_CONTIGUOUS')
 CP = np.ctypeslib.ndpointer(dtype=np.int8, flags='C_CONTIGUOUS')
