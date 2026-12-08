@@ -25,17 +25,18 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    | **[[216,8,18]]** | Z₂ × Z₅₄ | A = 1 + y + xy², B = 1 + y³¹ + xy⁴⁴ | 12.00 | [[234,8,18]] |
    | **[[234,4,22]]** | Z₁₁₇ | A = 1 + x¹⁴ + x⁹¹, B = 1 + x² + x⁴³ | 8.27 | [[246,4,22]] |
    | **[[336,14,18]]** | Z₈₄ × Z₂ | A = 1 + x¹⁷ + x⁶⁴y, B = 1 + x⁷¹ + x⁵²y | 13.50 | [[340,16,18]] |
-   | ROW270_PLACEHOLDER |
+   | **[[270,4,24]]** | Z₁₃₅ | A = 1 + x¹¹ + x⁵⁵, B = 1 + x⁴ + x¹⁰¹ | 8.53 | [[276,4,24]] |
 
    - [[336,14,18]] is the one with the most practical interest. Its kd²/n of 13.5 is close to the best weight-6
      two-block code known below n = 300, Bicycle Race's non-abelian [[288,16,16]] at 14.2.
-   - Each code would push weight-6 entries off the board's front:
+   - Four of the codes would push weight-6 entries off the board's front:
 
      | code | displaced board entries |
      |---|---|
      | [[168,4,18]] | [[173,4,17]], [[174,4,18]] |
      | [[216,8,18]] | [[234,8,18]] |
      | [[234,4,22]] | [[246,4,22]] |
+     | [[270,4,24]] | [[276,4,24]] |
      | [[336,14,18]] | none: it fills a gap (the nearest board code is [[340,16,18]]) |
 
 2. **Every distance is exact, and each lower bound comes from two independently written searches.**
@@ -48,7 +49,7 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
      | [[216,8,18]] | 1.5·10⁸ nodes | 1.9·10⁸ nodes |
      | [[234,4,22]] | 1.7·10¹⁰ nodes, 10 min | 2.0·10¹⁰ nodes, 25 min |
      | [[336,14,18]] | 1.6·10⁸ nodes | 1.6·10⁸ nodes |
-     | LOWER270_PLACEHOLDER |
+     | [[270,4,24]] | 1.5·10¹¹ nodes, 69 min on 2 cores | NUMBA270_PLACEHOLDER |
 
    - **Upper bound and k:** a weight-d witness logical and k are checked by `xcheck.py`, which shares no code with
      the C library. `pub/qldpc/verify.py` checks them again from the saved matrices, using numpy only.
@@ -109,7 +110,7 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
 | [[216,8,≤18]] | 2 | 16 | **exact 18** |
 | [[234,4,≤22]] | 2 | 20 | **exact 22** |
 | [[240,4,≤22]] | 2 | 20 | dominated by [[234,4,22]] above |
-| [[270,4,≤24]] | 3 | 22 | STATUS270_PLACEHOLDER |
+| [[270,4,≤24]] | 3 | 22 | **exact 24** (one representative certified) |
 | [[306,4,≤26]] | 2 | 24 | candidate |
 | [[336,6,≤26]] | 2 | 24 | candidate |
 | [[336,14,≤18]] | 4 | 16 | **exact 18** |
