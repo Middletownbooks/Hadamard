@@ -101,10 +101,10 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 19 exact records in the board's w ≤ 8 cell, at n = 104–152 [M]** (§7). Weight 7 adds none (§5).
-   - All 19 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 27 codes.
+7. **Weight 8 adds 20 exact records in the board's w ≤ 8 cell, at n = 104–152 [M]** (§7). Weight 7 adds none (§5).
+   - All 20 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 28 codes.
    - Best kd²/n among them: [[150,10,17]] at 19.3, then [[120,22,10]] at 18.3 and [[112,14,12]] at 18.0.
-   - Still running: the n = 144 cells and the last n = 142 group (§7).
+   - Still running: the [[144,2]] cell and the last n = 142 group (§7).
 
 ## 1. Census numbers [M]
 
@@ -303,17 +303,20 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - `pareto_cells.py` builds the cells: connected survivors, best bound per (n, k), and removal of cells dominated
     by another cell's bound or by our own exact codes. It reproduces the n = 122–140 cells exactly.
   - Five Pareto cells: [[144,2,≤20]], [[144,6,≤18]], [[144,8,≤17]], [[148,4,≤19]] and [[150,10,≤17]].
-  - **Two new records so far**, exact by both engines with an independently checked witness:
+  - **Four new records so far**, exact by both engines with an independently checked witness:
 
 | code | A, B | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
 |---|---|---|---|---|---|
+| [[144,6,18]] | Z₄ × Z₂ × Z₃ × Z₃: A = 1 + u + x + xyz, B = 1 + xz + x²yz²u + x³yzu² | 13.5 | 17 | [[156,8,18]] (w8) | 1.7e+08 / 1.7e+08 |
+| [[144,8,17]] | Z₄ × Z₂ × Z₉: A = 1 + yz + x + x³z⁶, B = 1 + xz² + x²yz⁴ + x³yz⁸ | 16.1 | 16 | [[154,8,17]] (w8) | 3.5e+07 / 3.8e+07 |
 | [[148,4,19]] | Z₂ × Z₃₇: A = 1 + y + xy² + xy¹², B = 1 + y⁴ + xy¹⁰ + xy¹⁹ | 9.8 | 18 | [[160,4,19]] (w8) | 5.2e+08 / 5.5e+08 |
 | [[150,10,17]] | Z₃ × Z₂₅: A = 1 + y + y³ + xy¹³, B = 1 + y⁷ + xy²⁴ + x² | 19.3 | 16 | [[168,10,18]] (w8) | 3.1e+07 / 3.1e+07 |
 
   - [[150,10,17]] has the highest kd²/n of any code we have certified, at either weight.
   - In the [[148,4]] cell the first code tried had d = 18, which only ties the board; the second reached 19.
-  - [[148,4,19]] dominates our [[152,4,19]], which has been removed from the bundle.
-  - The three n = 144 cells are being certified, up to five codes each.
+  - [[148,4,19]] dominates our [[152,4,19]], and [[144,6,18]] dominates our [[152,6,18]]. Both n = 152 codes have
+    been removed from the bundle.
+  - Still being certified: [[144,2,≤20]], up to five codes.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
     random-search bounds are unreliable, and certification costs hours per code.
@@ -325,9 +328,9 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
 |---|---|---|---|---|---|
 | [[152,2,20]] | A = 1 + z + z³ + yz¹⁶, B = 1 + z⁵ + yz¹¹ + xz⁷ | 5.3 | 19 | [[160,4,20]] (w8) | 1.4e+09 / 1.4e+09 |
 | [[152,4,19]]* | A = 1 + z + yz² + yz¹⁶, B = 1 + z⁴ + yz¹² + xyz⁶ | 9.5 | 18 | [[160,4,19]] (w8) | 4.5e+08 / 4.4e+08 |
-| [[152,6,18]] | A = 1 + yz + xz³ + xyz⁸, B = 1 + yz⁴ + xz¹³ + xyz⁵ | 12.8 | 17 | [[156,8,18]] (w8) | 1.2e+08 / 1.2e+08 |
+| [[152,6,18]]* | A = 1 + yz + xz³ + xyz⁸, B = 1 + yz⁴ + xz¹³ + xyz⁵ | 12.8 | 17 | [[156,8,18]] (w8) | 1.2e+08 / 1.2e+08 |
 
-  - \* Superseded by our own [[148,4,19]] (exhaustive pass, above) and removed from the bundle.
+  - \* Superseded by our own [[148,4,19]] and [[144,6,18]] (exhaustive pass, above) and removed from the bundle.
   - **Two cells failed, both over Z₉ × Z₃ × Z₃.** All three codes tried in each cell found a lighter logical at the
     first step:
     - [[162,6]]: bound 19, but each code has d = 18, which only ties the board;
