@@ -13,7 +13,7 @@ from qlib import Group, analyze, is_connected_code
 from frontier import load
 from board_compare import board_points
 
-ITERS = [600, 6000, 60000]
+ITERS = [150, 1500, 15000, 60000]
 _G = {}
 
 
