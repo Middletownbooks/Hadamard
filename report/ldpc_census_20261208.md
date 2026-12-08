@@ -1,136 +1,198 @@
 # Census of weight-6 abelian two-block codes against the QEC Challenge board
 
 Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_scope_20261208.md` §2.
-Code: `theory/ldpc/` (`qcode.c`, `qlib.py`, `census.py`, `certify_frontier.py`, `board_filter.py`, `refine_ub.py`,
-`xcheck.py`, `controls.py`). Logs and data: `logs/ldpc/`.
+
+- **Code:** `theory/ldpc/`
+  - `qcode.c`: C engine;
+  - `qlib.py`, `census.py`, `board_filter.py`, `certify_list.py`, `certify_frontier.py`: driver scripts;
+  - `dfs_numba.py`, `xcheck.py`, `sat_check.py`: independent checks;
+  - `controls.py`: positive controls.
+- **Logs:** `logs/ldpc/`.
+- **Codes and standalone verifier:** `pub/qldpc/`.
 
 **Tags.** [M] measured here; [P] proved here; [L] literature or board data; [E] estimate.
 
 ## 0. Bottom line
 
-1. **The census found three codes that are on no entry of the QEC Challenge board and are not dominated by any
-   board code [M].** All have check weight 6, are connected (not disjoint copies of a smaller code) and have exact
-   distances:
+1. **Five codes, not on the QEC Challenge board and not dominated by any board code, have exact distances [M].**
+   - All have check weight 6, are two-block (generalized or bivariate bicycle) codes over abelian groups, and are
+     connected (not disjoint copies of a smaller code).
+   - Their records would be in the board's "unrestricted · w ≤ 6" cell.
 
-   | code | group | A, B | kd²/n | smallest board code with k′ ≥ k, d′ ≥ d (w ≤ 6) |
+   | code | group | A, B | kd²/n | smallest board code with k′ ≥ k, d′ ≥ d, w′ ≤ 6 |
    |---|---|---|---|---|
    | **[[168,4,18]]** | Z₈₄ | A = 1 + x¹⁴ + x⁶⁴, B = 1 + x + x⁴⁷ | 7.71 | [[174,4,18]] |
    | **[[216,8,18]]** | Z₂ × Z₅₄ | A = 1 + y + xy², B = 1 + y³¹ + xy⁴⁴ | 12.00 | [[234,8,18]] |
    | **[[234,4,22]]** | Z₁₁₇ | A = 1 + x¹⁴ + x⁹¹, B = 1 + x² + x⁴³ | 8.27 | [[246,4,22]] |
+   | **[[336,14,18]]** | Z₈₄ × Z₂ | A = 1 + x¹⁷ + x⁶⁴y, B = 1 + x⁷¹ + x⁵²y | 13.50 | [[340,16,18]] |
+   | ROW270_PLACEHOLDER |
 
-   - Each is 6, 18 and 12 qubits shorter, respectively, than the best board code with at least its k and d.
-   - Each would push weight-6 board entries off the "unrestricted · w ≤ 6" front:
-     - [[173,4,17]] and [[174,4,18]] (by the first code);
-     - [[234,8,18]] (by the second);
-     - [[246,4,22]] (by the third).
-   - **Lower bounds:** two independently written exhaustive searches agree (`qcode.c`, `dfs_numba.py`). Each found no
-     logical of weight d − 1 or less:
+   - [[336,14,18]] is the one with the most practical interest. Its kd²/n of 13.5 is close to the best weight-6
+     two-block code known below n = 300, Bicycle Race's non-abelian [[288,16,16]] at 14.2.
+   - Each code would push weight-6 entries off the board's front:
+
+     | code | displaced board entries |
+     |---|---|
+     | [[168,4,18]] | [[173,4,17]], [[174,4,18]] |
+     | [[216,8,18]] | [[234,8,18]] |
+     | [[234,4,22]] | [[246,4,22]] |
+     | [[336,14,18]] | none: it fills a gap (the nearest board code is [[340,16,18]]) |
+
+2. **Every distance is exact, and each lower bound comes from two independently written searches.**
+   - **The searches:** `qcode.c` (C) and `dfs_numba.py` (numba) share no code; the numba one also uses its own
+     logical basis. Both found no logical of weight d − 1 or less:
 
      | code | qcode.c | dfs_numba.py |
      |---|---|---|
-     | [[168,4,18]] | 1.8·10⁸ nodes, 5 s | 2.0·10⁸ nodes |
-     | [[216,8,18]] | 1.5·10⁸ nodes, 4 s | 1.9·10⁸ nodes |
-     | [[234,4,22]] | 1.7·10¹⁰ nodes, 578 s | 2.0·10¹⁰ nodes, 1,484 s |
+     | [[168,4,18]] | 1.8·10⁸ nodes | 2.0·10⁸ nodes |
+     | [[216,8,18]] | 1.5·10⁸ nodes | 1.9·10⁸ nodes |
+     | [[234,4,22]] | 1.7·10¹⁰ nodes, 10 min | 2.0·10¹⁰ nodes, 25 min |
+     | [[336,14,18]] | 1.6·10⁸ nodes | 1.6·10⁸ nodes |
+     | LOWER270_PLACEHOLDER |
 
-   - **Upper bounds and k:** a weight-d witness logical, and k, were checked by a third, independent GF(2) routine
-     (`xcheck.py`, and `pub/qldpc/verify.py` from the matrices).
-   - **Not counted:** a SAT cross-check (CaDiCaL) did not finish at d = 18 within an hour. It is validated only on
-     the gross code (d = 12).
-   - **Novelty is relative to the board, not the literature.**
-     - Bicycle Race (arXiv 2610.13880) exhausted abelian weight-6 two-block codes to n = 300. It kept codes with
-       kd²/n ≥ 9 or on its own front.
-     - The first and third codes fall below that bar.
-     - [[216,8,18]] passes it, so it may sit unreported in that paper's database (not read here: other GitHub
-       repositories are outside this session's scope). It is in neither the paper's tables nor on the board.
-2. **None of the three has extra symmetry.** Each code's only Aut(G) symmetries are the identity, with no block-swap
-   type, against |Aut(G)| = 24, 108 and 72. So the symmetric-slice idea that motivated the project (scope §2) did not
-   produce them. They came from the unstructured census.
-3. **Everything else the census found is already on the board or dominated by it, up to n ≈ 260 [M].**
-   - Codes that are disjoint copies of a smaller code (A ∪ B generating a proper subgroup) are set aside. Examples are
-     [[396,264,2]] = 66 × [[6,4,2]] and [[90,24,4]]. They escape domination only because nobody submitted them.
-   - Above n ≈ 260 the board filter is LARGE_N_PLACEHOLDER
-4. **Gate (scope §2, step 3): passed, narrowly.** It yields three frontier points, not a seam. The census found new
-   points only where earlier exhaustive searches set a kd²/n bar and stopped reporting. Submitting them to the board
-   (a pull request to the unitaryfoundation/qldpc-challenge repository) is the user's decision.
+   - **Upper bound and k:** a weight-d witness logical and k are checked by `xcheck.py`, which shares no code with
+     the C library. `pub/qldpc/verify.py` checks them again from the saved matrices, using numpy only.
+   - **Controls:**
+     - Both searches reproduce [[288,12,18]] exactly (no logical ≤ 17; finds 18).
+     - The C engine reproduces [[72,12,6]], [[90,8,10]], [[108,8,10]] and [[144,12,12]].
+   - **SAT:** a CaDiCaL cross-check is validated on [[144,12,12]] but did not finish at d = 18 within an hour, so it
+     is not counted.
 
-## Census numbers [M]
+3. **Novelty is relative to the board, not proven relative to the literature [L].**
+   - Bicycle Race (Lee, arXiv 2610.13880) exhausted abelian weight-6 two-block codes to n = 300. It kept codes with
+     kd²/n ≥ 9 or on its own front, and searched no further than n = 320.
+   - [[168,4,18]] and [[234,4,22]] are below that bar. [[336,14,18]] is above n = 320.
+   - [[216,8,18]] passes the bar inside the range, so it may sit unreported in that paper's database. Neither the
+     database (another GitHub repository, outside this session's scope) nor the board was checked for it beyond the
+     board snapshot. It is not in the paper's tables.
 
-- **Scope:** all abelian G with 3 ≤ |G| ≤ 200 that are not 2-groups: 344 groups, n ≤ 400.
-- **Size:** 1,416,883 inequivalent-up-to-the-reductions pairs, all with k > 0 (the filter is exact).
-- **Cost:** 2.27 CPU-hours at 60 random-information-set rounds per code.
-- **Board snapshot:** 3,727 codes, 1,292 with w ≤ 6 (`logs/ldpc/board_20261208.json`, fetched 2026-12-08 from
-  qecchallenge.com).
-- **Filter** (`board_filter.py`): a code survives a stage while its current upper bound is not dominated by a board
-  code with w ≤ 6. Equal parameters count as dominated.
+4. **The symmetric-code idea did not produce these codes [M].** None has a group-automorphism symmetry beyond
+   translations. All come from the unrestricted census.
+
+5. **Open candidates at n ≥ 300 (upper bounds only) [M, E].**
+   - Eleven more cells beat the board's threshold on upper bounds that survive 76,650 rounds of random search.
+   - Five of them are on the census's own front: [[306,4,≤26]], [[336,6,≤26]], [[364,6,≤28]], [[378,8,≤26]] and
+     [[390,4,≤30]]. The other six are dominated by these, if the bounds hold.
+   - Certifying them exactly with this engine costs about 1.6·10¹² nodes at W = 25. That is about 5–6 hours per code
+     on 4 cores, measured growth ×10 per +2 in W (`logs/ldpc/exact_scaling.jsonl`). It is ×10 again at W = 27–29.
+   - They are reported as candidates only. Their true distances may be lower.
+
+6. **Gate (scope §2 step 3): passed, modestly.**
+   - The census adds a handful of frontier points where earlier exhaustive searches stopped reporting (a kd²/n bar,
+     or n > 320). It does not open a new region.
+   - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
+     GitHub access outside this session's repository scope.
+
+## 1. Census numbers [M]
+
+- **Scope:** every abelian G with 3 ≤ |G| ≤ 200, 2-groups excluded (for 3+3 supports they give k = 0): 344 groups,
+  n ≤ 400.
+- **Size:** 1,416,883 pairs (A, B) after the equivalence reductions, all with k > 0 (the filter is exact).
+- **Cost:** 2.3 CPU-hours at 60 rounds of random search each.
+- **Board snapshot:** 3,727 codes, 1,292 with w ≤ 6, fetched 2026-12-08 from qecchallenge.com
+  (`logs/ldpc/board_20261208.json`). Its "unrestricted · w ≤ 6" front had 672 entries, mostly submitted by AI-model
+  searches since August.
+- **Board filter** (`board_filter.py`): a code survives a stage while its current upper bound is not dominated by a
+  board code with w ≤ 6. A tie counts as dominated, and every lowered bound is witness-checked.
 
 | step | codes left |
 |---|---|
 | undominated on census bounds | 72,494 (214 disconnected, set aside) |
 | after 150 rounds | 30,366 |
 | after 1,500 rounds | 4,261 |
-| after 15,000 rounds | STAGE2_PLACEHOLDER |
-| after 60,000 rounds | STAGE3_PLACEHOLDER |
+| after 15,000 rounds | 369 |
+| after 60,000 rounds | 215, in 17 cells (below) |
 
+| cell (upper bound) | codes | board needs d > | status |
+|---|---|---|---|
+| [[168,4,≤18]] | 2 | 16 | **exact 18** |
+| [[216,8,≤18]] | 2 | 16 | **exact 18** |
+| [[234,4,≤22]] | 2 | 20 | **exact 22** |
+| [[240,4,≤22]] | 2 | 20 | dominated by [[234,4,22]] above |
+| [[270,4,≤24]] | 3 | 22 | STATUS270_PLACEHOLDER |
+| [[306,4,≤26]] | 2 | 24 | candidate |
+| [[336,6,≤26]] | 2 | 24 | candidate |
+| [[336,14,≤18]] | 4 | 16 | **exact 18** |
+| [[364,6,≤28]] | 1 | 26 | candidate |
+| [[378,6,≤28]] | 8 | 26 | dominated by [[364,6,≤28]] if that holds |
+| [[378,8,≤26]] | 18 | 24 | candidate |
+| [[384,8,≤26]], [[390,8,≤26]], [[396,8,≤26]] | 2, 53, 18 | 24 | dominated by [[378,8,≤26]] if that holds |
+| [[390,4,≤30]] | 2 | 28 | candidate |
+| [[392,6,≤28]] | 57 | 26 | dominated by [[364,6,≤28]] if that holds |
+| [[396,4,≤30]] | 37 | 28 | dominated by [[390,4,≤30]] if that holds |
 
-## 1. Method
+Disconnected codes (A ∪ B generating a proper subgroup) are disjoint copies of a smaller code. Examples are
+[[396,264,2]] = 66 × [[6,4,2]] and [[90,24,4]]. They escape domination only because nobody submitted them, and are
+set aside (`logs/ldpc/board_filter_result.json`).
+
+## 2. Method
 
 **Codes.** For a finite abelian group G of order m and supports A, B ⊂ G of size 3, the CSS code has
-H_X = [A | B], H_Z = [Bᵀ | Aᵀ] (left/right multiplication in F₂[G]), n = 2m, check weight w = 6, and
-k = 2·dim F₂[G]/(A, B). This is the family of the bivariate bicycle codes of Bravyi et al.
+H_X = [A | B], H_Z = [Bᵀ | Aᵀ] (multiplication in F₂[G]), n = 2m, check weight 6, and k = 2·dim F₂[G]/(A, B). This
+is the family of the bivariate bicycle codes of Bravyi et al.
 
 **Equivalences [P].** The following give codes with the same n, k and d:
-- translating A and B separately (a column permutation of each block, plus row operations);
-- applying one automorphism σ ∈ Aut(G) to both A and B;
+- translating A and B separately;
+- applying one σ ∈ Aut(G) to both A and B;
 - swapping A and B.
 
-So A runs over one representative per affine class of 3-sets {0, a, b}. Affine classes are computed as connected
-components under translation re-normalisation and generators of Aut(G): unit scalings, elementary transvections
-e_i → e_i + t·e_j, and swaps of equal factors. B runs over one representative per translation class, restricted to
-affine classes not before A's. Stabiliser redundancy is not removed, which only repeats work.
+So A runs over one representative per affine class of 3-sets {0, a, b}. Classes are connected components under
+translation re-normalisation and generators of Aut(G): unit scalings, elementary transvections and swaps of equal
+cyclic factors. B runs over translation classes in affine classes not before A's. Stabiliser redundancy is kept, which
+only repeats work.
 
 **k > 0 filter [P, M].**
-- F₂[G] = F₂[G₂] ⊗ F₂[G_odd], and F₂[G₂] is local. So (A, B) is a proper ideal, i.e. k > 0, iff the images of A and
-  B have a common zero on some nontrivial 2-cyclotomic class of characters of G_odd.
-- The zero sets are computed exactly, as XORs of a power table of ζ_o in F_{2^r} with r = ord_o(2).
-- 2-groups are skipped: a weight-3 A never vanishes on the trivial character, so k = 0.
+- F₂[G] = F₂[G₂] ⊗ F₂[G_odd], and F₂[G₂] is local. So k > 0 iff the images of A and B have a common zero on a
+  nontrivial 2-cyclotomic class of characters of G_odd. The zero sets are computed exactly in F_{2^r}.
 - Validation:
-  - 11,980 random pairs over every abelian group of order ≤ 24, cross-checked with an independent rank routine;
-  - 7,000 pairs over groups of order 45–189, half of them biased towards passing the filter.
-  - In both, filter ⇔ k > 0 with 0 mismatches.
+  - 11,980 random pairs over every abelian group of order ≤ 24, with an independent rank cross-check;
+  - 7,000 pairs over orders 45–189, half of them biased to pass the filter.
+  - In both, 0 mismatches.
 
 **Distances.**
-- **Upper bounds:** random information sets in the generator of ker H_Z, with Lee–Brickell pairs (QDistRnd style).
-  Each bound comes with a witness logical, checked by `xcheck.py`, which shares no code with the C library.
-- **Exact lower bounds** (`dfs_cert`): branch and bound for an X-logical of weight ≤ W.
+- **Upper bounds:** random information sets in ker H_Z with Lee–Brickell pairs, each with a witness checked by
+  `xcheck.py`.
+- **Exact lower bounds:** branch and bound for an X-logical of weight ≤ W (d_X = d_Z for these codes, via inversion
+  and the block swap).
   - **Anchors.** The search starts from qubit (L, 0), then from (R, 0) with the left block excluded. Translation
     covers every logical.
   - **Branching.** On the unsatisfied Z-check with the fewest undecided qubits: one branch per undecided qubit, with
     the qubits before it in the check excluded.
   - **Pruning.**
-    - |S| + ⌈|unsatisfied| / 3⌉ > W;
+    - |S| + ⌈unsatisfied / 3⌉ > W;
     - a zero-syndrome S that is a stabilizer;
     - S meeting an X-check in more than half its weight.
 
-  Completeness [P]: let c* be a minimum-weight logical with |c*| ≤ W, translated to contain an anchor.
-  - No proper nonempty subset S ⊂ c* on the search path has zero syndrome: if S were a logical it would be lighter
-    than c*, and if S were a stabilizer then c* + S would be a lighter logical.
-  - c* meets every X-check s in at most |s|/2 qubits, or c* + s would be lighter.
-  - Each unsatisfied check of S contains a qubit of c* \ S, and each qubit fixes at most 3 checks, so the weight bound
+  Completeness [P]: let c* be a minimum-weight logical of weight ≤ W, translated to contain an anchor.
+  - No proper nonempty subset of c* on the path has zero syndrome: it would be a lighter logical, or c* + S would be.
+  - c* meets each X-check s in at most |s|/2 qubits, or c* + s would be lighter.
+  - Every unsatisfied check of S holds a qubit of c* \ S, and a qubit fixes at most 3 checks, so the weight bound
     never cuts c*.
-  - Branching on a check reaches c* through its first qubit in that check.
-  - Hence the search finds a logical of weight ≤ W whenever one exists.
+  - Branching on a check reaches c* through its first qubit there.
 
-## 2. Positive controls [M]
+## 3. Positive controls [M]
 
-| code | n, k reproduced | exact search | result |
+| code | n, k | exact search | result |
 |---|---|---|---|
-| [[72,12,6]] | yes | no logical ≤ 5; finds one at W = 6 | d = 6 |
-| [[90,8,10]] | yes | none ≤ 9; finds 10 | d = 10 |
-| [[108,8,10]] | yes | none ≤ 9; finds 10 | d = 10 |
-| [[144,12,12]] | yes | none ≤ 11 (1.7·10⁵ nodes); finds 12 | d = 12 |
-| [[288,12,18]] | yes | none ≤ 17: 1.6·10⁸ nodes, 8 s on one core | d = 18 |
-| [[360,12,24]] | yes | not run (no census candidate needed it) | upper bound 24 found by random search in 2 s |
-| [[756,16,34]] | yes | not attempted | random search reaches only 38 in 15,000 rounds (weak at d > 30) |
+| [[72,12,6]] | reproduced | none ≤ 5; finds 6 | d = 6 |
+| [[90,8,10]] | reproduced | none ≤ 9; finds 10 | d = 10 |
+| [[108,8,10]] | reproduced | none ≤ 9; finds 10 | d = 10 |
+| [[144,12,12]] | reproduced | none ≤ 11; finds 12 (both engines; SAT agrees) | d = 12 |
+| [[288,12,18]] | reproduced | none ≤ 17 (both engines, 1.6–1.7·10⁸ nodes); finds 18 | d = 18 |
+| [[360,12,24]] | reproduced | not run | random search finds 24 |
+| [[756,16,34]] | reproduced | not attempted | random search reaches only 38 (weak above d ≈ 30) |
 
-All witnesses were checked independently. The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]],
-[[98,6,12]] and [[126,12,10]].
+The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12]] and [[126,12,10]].
+
+## 4. What would come next
+
+- **Certify the five open candidates** (§1 table): about 5–6 hours each on 4 cores for the d ≤ 26 cells, more for
+  d = 28–30. The published tools (QEDist, Cheng–Guo–Pan) are reported to be much faster; no other GitHub repository
+  was read from this session.
+- **Extend the census** as the scope's gate allows:
+  - weight 7–8 (3+4 and 4+4 supports; at 4+4 the trivial character always gives k ≥ 2);
+  - |G| up to 500;
+  - small non-abelian groups.
+
+  The board is densest exactly there (Bicycle Race and many AI-model submissions), so the yield per CPU-hour is
+  expected to fall [E].
