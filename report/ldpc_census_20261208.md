@@ -6,7 +6,71 @@ Code: `theory/ldpc/` (`qcode.c`, `qlib.py`, `census.py`, `certify_frontier.py`, 
 
 **Tags.** [M] measured here; [P] proved here; [L] literature or board data; [E] estimate.
 
-RESULTS_PLACEHOLDER
+## 0. Bottom line
+
+1. **The census found three codes that are on no entry of the QEC Challenge board and are not dominated by any
+   board code [M].** All have check weight 6, are connected (not disjoint copies of a smaller code) and have exact
+   distances:
+
+   | code | group | A, B | kd²/n | smallest board code with k′ ≥ k, d′ ≥ d (w ≤ 6) |
+   |---|---|---|---|---|
+   | **[[168,4,18]]** | Z₈₄ | A = 1 + x¹⁴ + x⁶⁴, B = 1 + x + x⁴⁷ | 7.71 | [[174,4,18]] |
+   | **[[216,8,18]]** | Z₂ × Z₅₄ | A = 1 + y + xy², B = 1 + y³¹ + xy⁴⁴ | 12.00 | [[234,8,18]] |
+   | **[[234,4,22]]** | Z₁₁₇ | A = 1 + x¹⁴ + x⁹¹, B = 1 + x² + x⁴³ | 8.27 | [[246,4,22]] |
+
+   - Each is 6, 18 and 12 qubits shorter, respectively, than the best board code with at least its k and d.
+   - Each would push weight-6 board entries off the "unrestricted · w ≤ 6" front:
+     - [[173,4,17]] and [[174,4,18]] (by the first code);
+     - [[234,8,18]] (by the second);
+     - [[246,4,22]] (by the third).
+   - **Lower bounds:** two independently written exhaustive searches agree (`qcode.c`, `dfs_numba.py`). Each found no
+     logical of weight d − 1 or less:
+
+     | code | qcode.c | dfs_numba.py |
+     |---|---|---|
+     | [[168,4,18]] | 1.8·10⁸ nodes, 5 s | 2.0·10⁸ nodes |
+     | [[216,8,18]] | 1.5·10⁸ nodes, 4 s | 1.9·10⁸ nodes |
+     | [[234,4,22]] | 1.7·10¹⁰ nodes, 578 s | 2.0·10¹⁰ nodes, 1,484 s |
+
+   - **Upper bounds and k:** a weight-d witness logical, and k, were checked by a third, independent GF(2) routine
+     (`xcheck.py`, and `pub/qldpc/verify.py` from the matrices).
+   - **Not counted:** a SAT cross-check (CaDiCaL) did not finish at d = 18 within an hour. It is validated only on
+     the gross code (d = 12).
+   - **Novelty is relative to the board, not the literature.**
+     - Bicycle Race (arXiv 2610.13880) exhausted abelian weight-6 two-block codes to n = 300. It kept codes with
+       kd²/n ≥ 9 or on its own front.
+     - The first and third codes fall below that bar.
+     - [[216,8,18]] passes it, so it may sit unreported in that paper's database (not read here: other GitHub
+       repositories are outside this session's scope). It is in neither the paper's tables nor on the board.
+2. **None of the three has extra symmetry.** Each code's only Aut(G) symmetries are the identity, with no block-swap
+   type, against |Aut(G)| = 24, 108 and 72. So the symmetric-slice idea that motivated the project (scope §2) did not
+   produce them. They came from the unstructured census.
+3. **Everything else the census found is already on the board or dominated by it, up to n ≈ 260 [M].**
+   - Codes that are disjoint copies of a smaller code (A ∪ B generating a proper subgroup) are set aside. Examples are
+     [[396,264,2]] = 66 × [[6,4,2]] and [[90,24,4]]. They escape domination only because nobody submitted them.
+   - Above n ≈ 260 the board filter is LARGE_N_PLACEHOLDER
+4. **Gate (scope §2, step 3): passed, narrowly.** It yields three frontier points, not a seam. The census found new
+   points only where earlier exhaustive searches set a kd²/n bar and stopped reporting. Submitting them to the board
+   (a pull request to the unitaryfoundation/qldpc-challenge repository) is the user's decision.
+
+## Census numbers [M]
+
+- **Scope:** all abelian G with 3 ≤ |G| ≤ 200 that are not 2-groups: 344 groups, n ≤ 400.
+- **Size:** 1,416,883 inequivalent-up-to-the-reductions pairs, all with k > 0 (the filter is exact).
+- **Cost:** 2.27 CPU-hours at 60 random-information-set rounds per code.
+- **Board snapshot:** 3,727 codes, 1,292 with w ≤ 6 (`logs/ldpc/board_20261208.json`, fetched 2026-12-08 from
+  qecchallenge.com).
+- **Filter** (`board_filter.py`): a code survives a stage while its current upper bound is not dominated by a board
+  code with w ≤ 6. Equal parameters count as dominated.
+
+| step | codes left |
+|---|---|
+| undominated on census bounds | 72,494 (214 disconnected, set aside) |
+| after 150 rounds | 30,366 |
+| after 1,500 rounds | 4,261 |
+| after 15,000 rounds | STAGE2_PLACEHOLDER |
+| after 60,000 rounds | STAGE3_PLACEHOLDER |
+
 
 ## 1. Method
 
@@ -65,7 +129,7 @@ affine classes not before A's. Stabiliser redundancy is not removed, which only 
 | [[108,8,10]] | yes | none ≤ 9; finds 10 | d = 10 |
 | [[144,12,12]] | yes | none ≤ 11 (1.7·10⁵ nodes); finds 12 | d = 12 |
 | [[288,12,18]] | yes | none ≤ 17: 1.6·10⁸ nodes, 8 s on one core | d = 18 |
-| [[360,12,24]] | yes | CONTROL360_PLACEHOLDER | upper bound 24 found by random search in 2 s |
+| [[360,12,24]] | yes | not run (no census candidate needed it) | upper bound 24 found by random search in 2 s |
 | [[756,16,34]] | yes | not attempted | random search reaches only 38 in 15,000 rounds (weak at d > 30) |
 
 All witnesses were checked independently. The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]],
