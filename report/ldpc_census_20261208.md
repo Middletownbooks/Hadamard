@@ -49,7 +49,7 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
      | [[216,8,18]] | 1.5·10⁸ nodes | 1.9·10⁸ nodes |
      | [[234,4,22]] | 1.7·10¹⁰ nodes, 10 min | 2.0·10¹⁰ nodes, 25 min |
      | [[336,14,18]] | 1.6·10⁸ nodes | 1.6·10⁸ nodes |
-     | [[270,4,24]] | 1.5·10¹¹ nodes, 69 min on 2 cores | NUMBA270_PLACEHOLDER |
+     | [[270,4,24]] | 1.5·10¹¹ nodes, 69 min on 2 cores | 1.7·10¹¹ nodes, 4-way split, 65 min |
 
    - **Upper bound and k:** a weight-d witness logical and k are checked by `xcheck.py`, which shares no code with
      the C library. `pub/qldpc/verify.py` checks them again from the saved matrices, using numpy only.
