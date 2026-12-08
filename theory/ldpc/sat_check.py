@@ -58,7 +58,7 @@ def z_logicals(HX, HZ, n):
     return logi
 
 
-def check(qs, A, B, W, tlimit=3600):
+def check(qs, A, B, W, tlimit=3600, reduced=False):
     G = Group(tuple(qs))
     HX, HZ = matrices(G, A, B)
     n, m = 2 * G.m, G.m
@@ -85,6 +85,13 @@ def check(qs, A, B, W, tlimit=3600):
     cnf.append(outs)
     card = CardEnc.atmost(lits=x, bound=W, vpool=pool, encoding=EncType.totalizer)
     cnf += card.clauses
+    if reduced:
+        # a minimum-weight logical meets every X-check in at most half its weight (else adding the check is lighter),
+        # so if any logical of weight <= W exists, one satisfying these constraints does
+        for row in HX:
+            sup = [x[q] for q in range(n) if row[q]]
+            for sub in itertools.combinations(sup, len(sup) // 2 + 1):
+                cnf.append([-v for v in sub])
     res = {}
     for name, assum in (('anchor_L0', [x[0]]), ('right_only_R0', [-x[q] for q in range(m)] + [x[m]])):
         t = time.time()
@@ -99,13 +106,13 @@ def check(qs, A, B, W, tlimit=3600):
             res[name] = dict(sat=True, weight=len(supp), support=supp, secs=round(time.time() - t, 1))
             break
         res[name] = dict(sat=r, secs=round(time.time() - t, 1))
-    return dict(n=n, k_logicals=len(Z), W=W, runs=res,
+    return dict(n=n, k_logicals=len(Z), W=W, reduced=reduced, runs=res,
                 no_logical_le_W=all(v['sat'] is False for v in res.values()) and len(res) == 2)
 
 
 if __name__ == '__main__':
     spec = json.loads(sys.argv[1])
     tl = float(sys.argv[2]) if len(sys.argv) > 2 else 3600
-    r = check(spec['qs'], spec['A'], spec['B'], spec['W'], tl)
+    r = check(spec['qs'], spec['A'], spec['B'], spec['W'], tl, spec.get('reduced', False))
     r.update(qs=spec['qs'], A=spec['A'], B=spec['B'])
     print(json.dumps(r), flush=True)
