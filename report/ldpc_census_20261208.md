@@ -87,8 +87,13 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
 5. **Open candidates at n ≥ 300 [M, E].**
    - Of the five front cells left after 76,650 rounds of random search, three are now certified records: [[306,4,26]],
      [[336,6,26]] and [[378,8,26]].
-   - [[364,6,≤28]] (board needs d > 26) is being certified (W = 27, estimated several hours per engine).
-   - [[390,4,≤30]] (board needs d > 28) is not attempted: an estimated 10× more again.
+   - [[364,6,≤28]] (board needs d > 26) is **not** a record. The C engine at W = 27 found a logical of weight 26
+     (6.8·10¹⁰ nodes, 3.5 h; checked independently), although 76,650 rounds of random search had left the bound at 28.
+     At this size random-search bounds can overstate the distance by 2 or more.
+   - Still open, not attempted (W = 27–29, several hours to days each, and the [[364,6]] outcome suggests their bounds
+     are optimistic):
+     - [[378,6,≤28]] and [[392,6,≤28]]: no longer dominated, since [[364,6]] failed;
+     - [[390,4,≤30]] and [[396,4,≤30]].
 
 6. **Gate (scope §2 step 3): passed, modestly.**
    - The census adds a handful of frontier points where earlier exhaustive searches stopped reporting (a kd²/n bar,
