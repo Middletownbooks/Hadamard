@@ -284,6 +284,15 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - [[112,14,12]] reaches kd²/n = 18.0, the value of the [[64,18,8]], at n = 112.
   - [[112,18,10]] (16.1) and [[120,22,10]] (18.3) are close.
 - **Context:** Bicycle Race exhausted weight 8 only to n ≤ 100, and these sit just above that.
+- **Exhaustive pass, n = 122–140** (22 groups, 25,284,099 codes):
+  - 13,754 survivors; 448 disconnected.
+  - The 7 Pareto cells were certified directly, with both engines, without the long refinement.
+  - All seven beat the board, but two are dominated by our own n ≤ 120 codes: [[126,6,16]] by [[120,6,16]] and
+    [[126,8,15]] by [[120,8,15]].
+  - **Five new records:** [[124,2,18]] (Z₂ × Z₃₁), [[128,4,17]] (Z₆₄), [[128,8,16]] (Z₃₂ × Z₂), [[136,6,17]]
+    (Z₄ × Z₁₇) and [[138,2,19]] (Z₃ × Z₂₃).
+  - Caveat: Pareto cells were chosen on census bounds, and only the top 3 codes of each were tried. All seven
+    certified at their bounds, so nothing they could have hidden was missed.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each): running. Its survivors are mostly k = 2 codes whose
   bounds sit 1–4 above the board's d = 25 at n ≈ 230. At this size random-search bounds are unreliable, and
   certification costs hours per code.
