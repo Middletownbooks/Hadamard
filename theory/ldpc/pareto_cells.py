@@ -5,7 +5,8 @@ board threshold T. Steps:
   1. keep survivors with MLO <= m <= MHI that are connected (A u B generate G);
   2. a cell is (n, k) with its best ub; drop cells dominated (n' <= n, k' >= k, d' >= ub, not all equal) by another
      cell's bound or by a code already in pub/qldpc/codes.json (exact distances, any check weight <= WMAX);
-  3. per cell, list up to TOP codes at the best ub, ordered by group then supports.
+  3. per cell, list up to TOP codes at the best ub, ordered by group then supports; T is raised to the best d of our
+     own codes with n' <= n, k' >= k (a code at or below it would be dominated), T_board keeps the board value.
 Dominance by another survivor's bound is provisional: if that cell fails certification, rebuild without it (--drop).
 Usage: pareto_cells.py MLO MHI FILE... [--top 3] [--wmax 8] [--drop n,k ...] > cells.json
 """
@@ -61,12 +62,14 @@ def main():
         if dom:
             continue
         codes.sort(key=lambda c: (c['qs'], c['A'], c['B']))
-        cells.append(dict(cell=[n, k], T=T, codes=codes[:o.top], n_codes=len(codes)))
+        # effective threshold: a code must also beat our own exact codes (n' <= n, k' >= k), else it is dominated
+        T_eff = max([T] + [q[2] for q in own if q[0] <= n and q[1] >= k])
+        cells.append(dict(cell=[n, k], T=T_eff, T_board=T, codes=codes[:o.top], n_codes=len(codes)))
     stats['cells'] = len(best)
     stats['pareto'] = len(cells)
     print(json.dumps(stats), file=sys.stderr)
     for c in cells:
-        print(c['cell'], 'T', c['T'], 'ub', c['codes'][0]['ub'], 'codes', c['n_codes'], file=sys.stderr)
+        print(c['cell'], 'T', c['T'], 'T_board', c['T_board'], 'ub', c['codes'][0]['ub'], 'codes', c['n_codes'], file=sys.stderr)
     print(json.dumps(cells))
 
 
