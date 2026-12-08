@@ -13,6 +13,21 @@ from xcheck import matrices
 from sat_check import z_logicals
 
 
+@nb.njit(cache=True, inline='always')
+def _tog(t, par, ul, up, cnt):
+    par[t] ^= 1
+    if par[t]:
+        up[t] = cnt[0]
+        ul[cnt[0]] = t
+        cnt[0] += 1
+    else:
+        cnt[0] -= 1
+        p = up[t]
+        last = ul[cnt[0]]
+        ul[p] = last
+        up[last] = p
+
+
 @nb.njit(cache=True)
 def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac):
     """zq[t]: qubits of Z-check t (-1 padded); qz[q], qx[q]: checks of qubit q; lpar[q]: bitmask of logicals hit by q.
@@ -24,6 +39,9 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
         if preex[q]:
             state[q] = 2
     par = np.zeros(nz, np.int8)
+    ul = np.zeros(nz, np.int64)
+    up = np.zeros(nz, np.int64)
+    cnt = np.zeros(1, np.int64)
     xo = np.zeros(nx, np.int32)
     nun = 0
     lm = np.int64(0)
@@ -42,8 +60,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
     state[anchor] = 1; wt = 1
     for t in qz[anchor]:
         if t >= 0:
-            par[t] ^= 1
-            nun += 1 if par[t] else -1
+            _tog(t, par, ul, up, cnt)
     for s in qx[anchor]:
         if s >= 0:
             xo[s] += 1
@@ -55,6 +72,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
             nodes += 1
             fresh = False
             dead = False
+            nun = cnt[0]
             if nun == 0:
                 if lm != 0:
                     return wt, nodes
@@ -72,8 +90,9 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
                 # touches; sum over t of 1/mt <= number of qubits still to add.
                 best = -1; bu = 1 << 30
                 need = 0.0
-                for t in range(nz):
-                    if par[t]:
+                for ii in range(nun):
+                    t = ul[ii]
+                    if True:
                         u = 0
                         mt = 0
                         for j in range(zq.shape[1]):
@@ -108,8 +127,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
                     state[q] = 0; wt -= 1
                     for t in qz[q]:
                         if t >= 0:
-                            par[t] ^= 1
-                            nun += 1 if par[t] else -1
+                            _tog(t, par, ul, up, cnt)
                     for s in qx[q]:
                         if s >= 0:
                             xo[s] -= 1
@@ -134,8 +152,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
             state[q] = 1; wt += 1
             for tt in qz[q]:
                 if tt >= 0:
-                    par[tt] ^= 1
-                    nun += 1 if par[tt] else -1
+                    _tog(tt, par, ul, up, cnt)
             for s in qx[q]:
                 if s >= 0:
                     xo[s] += 1
@@ -156,8 +173,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
             state[q] = 0; wt -= 1
             for tt in qz[q]:
                 if tt >= 0:
-                    par[tt] ^= 1
-                    nun += 1 if par[tt] else -1
+                    _tog(tt, par, ul, up, cnt)
             for s in qx[q]:
                 if s >= 0:
                     xo[s] -= 1
