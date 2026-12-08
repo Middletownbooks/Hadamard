@@ -250,3 +250,40 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   order.
 - **What it would take:** keeping d_circ = d for these codes will likely need flag qubits or interleaved schedules,
   plus a faster exact circuit-distance method.
+
+
+## 7. Weight 8 (4 + 4 supports), board cell w ≤ 8 [M]
+
+- **Census** (`census8.py`):
+  - Every 4 + 4 code has k ≥ 2, because both supports vanish on the trivial character. So there is no k-filter, and
+    2-groups are included.
+  - A runs over affine classes of 4-sets; B over translation classes, with the swap reduction.
+  - Each code gets an early-stopping random search against the board's w ≤ 8 thresholds.
+- **Positive control:** the census contains a [[64,18,8]] code over Z₄ × Z₄ × Z₂ (kd²/n 18.0), the known best
+  two-block code at small n.
+- **Exhaustive pass, n = 102–120** (16 groups, 12,802,435 codes):
+  - 1,618 survivors; 85 disconnected and set aside.
+  - All 1,533 connected survivors held through 33,000 more rounds (`w_filter.py`).
+  - They reduce to 10 Pareto cells. The top code of each was certified exact by both engines (fractional bound) with
+    an independently checked witness. **All ten are board records**:
+
+| code | group | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
+|---|---|---|---|---|---|
+| [[104,2,16]] | Z2 × Z2 × Z13 | 4.9 | 15 | [[112,2,16]] (w8) | 2.0e+07 / 2.0e+07 |
+| [[112,4,16]] | Z8 × Z7 | 9.1 | 15 | [[120,4,16]] (w8) | 1.5e+07 / 1.6e+07 |
+| [[112,14,12]] | Z4 × Z2 × Z7 | 18.0 | 10 | [[120,18,12]] (w8) | 8.8e+04 / 8.9e+04 |
+| [[112,18,10]] | Z4 × Z2 × Z7 | 16.1 | 9 | [[120,18,12]] (w8) | 8.6e+03 / 6.5e+03 |
+| [[112,42,4]] | Z4 × Z2 × Z7 | 6.0 | 2 | [[128,66,4]] (w8) | 5.8e+02 / 4.8e+01 |
+| [[114,6,15]] | Z3 × Z19 | 11.8 | 14 | [[120,6,15]] (w8) | 6.0e+06 / 5.9e+06 |
+| [[116,2,17]] | Z2 × Z29 | 5.0 | 16 | [[118,2,17]] (w8) | 7.9e+07 / 7.7e+07 |
+| [[120,6,16]] | Z2 × Z2 × Z3 × Z5 | 12.8 | 15 | [[128,6,16]] (w8) | 1.8e+07 / 1.8e+07 |
+| [[120,8,15]] | Z4 × Z3 × Z5 | 15.0 | 14 | [[132,8,16]] (w8) | 5.3e+06 / 5.3e+06 |
+| [[120,22,10]] | Z2 × Z2 × Z3 × Z5 | 18.3 | 9 | [[128,22,10]] (w8) | 7.2e+03 / 5.4e+03 |
+
+- **Highlights:**
+  - [[112,14,12]] reaches kd²/n = 18.0, the value of the [[64,18,8]], at n = 112.
+  - [[112,18,10]] (16.1) and [[120,22,10]] (18.3) are close.
+- **Context:** Bicycle Race exhausted weight 8 only to n ≤ 100, and these sit just above that.
+- **Sampled pass, n = 122–240** (24 groups, 15 minutes each): running. Its survivors are mostly k = 2 codes whose
+  bounds sit 1–4 above the board's d = 25 at n ≈ 230. At this size random-search bounds are unreliable, and
+  certification costs hours per code.
