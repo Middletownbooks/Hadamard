@@ -14,7 +14,7 @@ from sat_check import z_logicals
 
 
 @nb.njit(cache=True)
-def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W):
+def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod):
     """zq[t]: qubits of Z-check t (-1 padded); qz[q], qx[q]: checks of qubit q; lpar[q]: bitmask of logicals hit by q.
     Returns (found_weight or -1, nodes)."""
     nz = zq.shape[0]
@@ -36,6 +36,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W):
     nex = np.zeros(MAXD, np.int64)
     added = np.full(MAXD, -1, np.int64)
     nodes = 0
+    sctr = np.zeros(1, np.int64)
 
     # include anchor
     state[anchor] = 1; wt = 1
@@ -60,7 +61,12 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W):
                 dead = True
             elif wt + (nun + 2) // 3 > W:
                 dead = True
+            elif smod > 1 and depth == sdepth and (sctr[0] % smod != sid):
+                sctr[0] += 1
+                dead = True
             else:
+                if smod > 1 and depth == sdepth:
+                    sctr[0] += 1
                 # choose unsatisfied Z-check with fewest free qubits
                 best = -1; bu = 1 << 30
                 for t in range(nz):
@@ -142,7 +148,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W):
     return -1, nodes
 
 
-def run(qs, A, B, W):
+def run(qs, A, B, W, sid=0, smod=1, sdepth=3):
     G = Group(tuple(qs))
     HX, HZ = matrices(G, A, B)
     n, m = 2 * G.m, G.m
@@ -156,7 +162,7 @@ def run(qs, A, B, W):
     out = {}
     tot = 0
     for name, anchor, pre in (('L0', 0, np.zeros(n, np.int8)), ('R0_right_only', m, np.r_[np.ones(m, np.int8), np.zeros(m, np.int8)])):
-        w, nodes = search(n, zq, qz, qx, xcap, lpar, anchor, pre, W)
+        w, nodes = search(n, zq, qz, qx, xcap, lpar, anchor, pre, W, sdepth, sid, smod)
         tot += nodes
         out[name] = dict(found_weight=int(w), nodes=int(nodes))
         if w >= 0:
@@ -168,6 +174,7 @@ def run(qs, A, B, W):
 if __name__ == '__main__':
     spec = json.loads(sys.argv[1])
     t = time.time()
-    r = run(spec['qs'], spec['A'], spec['B'], spec['W'])
+    r = run(spec['qs'], spec['A'], spec['B'], spec['W'], spec.get('sid', 0), spec.get('smod', 1), spec.get('sdepth', 3))
+    r.update(sid=spec.get('sid', 0), smod=spec.get('smod', 1))
     r.update(qs=spec['qs'], A=spec['A'], B=spec['B'], secs=round(time.time() - t, 1))
     print(json.dumps(r), flush=True)
