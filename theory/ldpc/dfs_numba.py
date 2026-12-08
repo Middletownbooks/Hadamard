@@ -14,7 +14,7 @@ from sat_check import z_logicals
 
 
 @nb.njit(cache=True)
-def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod):
+def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac):
     """zq[t]: qubits of Z-check t (-1 padded); qz[q], qx[q]: checks of qubit q; lpar[q]: bitmask of logicals hit by q.
     Returns (found_weight or -1, nodes)."""
     nz = zq.shape[0]
@@ -67,18 +67,36 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod):
             else:
                 if smod > 1 and depth == sdepth:
                     sctr[0] += 1
-                # choose unsatisfied Z-check with fewest free qubits
+                # choose unsatisfied Z-check with fewest free qubits; fractional cover bound (if frac):
+                # each unsatisfied check t needs a new qubit; mt = most unsatisfied checks any free qubit of t
+                # touches; sum over t of 1/mt <= number of qubits still to add.
                 best = -1; bu = 1 << 30
+                need = 0.0
                 for t in range(nz):
                     if par[t]:
                         u = 0
+                        mt = 0
                         for j in range(zq.shape[1]):
                             q = zq[t, j]
                             if q >= 0 and state[q] == 0:
                                 u += 1
+                                if frac:
+                                    cq = 0
+                                    for tt in qz[q]:
+                                        if tt >= 0 and par[tt]:
+                                            cq += 1
+                                    if cq > mt:
+                                        mt = cq
+                        if u == 0:
+                            bu = 0
+                            break
+                        if frac:
+                            need += 1.0 / mt
                         if u < bu:
                             bu = u; best = t
                 if bu == 0:
+                    dead = True
+                elif frac and wt + int(np.ceil(need - 1e-9)) > W:
                     dead = True
                 else:
                     chk[depth] = best; pos[depth] = 0; nex[depth] = 0
@@ -148,7 +166,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod):
     return -1, nodes
 
 
-def run(qs, A, B, W, sid=0, smod=1, sdepth=3):
+def run(qs, A, B, W, sid=0, smod=1, sdepth=3, frac=0):
     G = Group(tuple(qs))
     HX, HZ = matrices(G, A, B)
     n, m = 2 * G.m, G.m
@@ -162,7 +180,7 @@ def run(qs, A, B, W, sid=0, smod=1, sdepth=3):
     out = {}
     tot = 0
     for name, anchor, pre in (('L0', 0, np.zeros(n, np.int8)), ('R0_right_only', m, np.r_[np.ones(m, np.int8), np.zeros(m, np.int8)])):
-        w, nodes = search(n, zq, qz, qx, xcap, lpar, anchor, pre, W, sdepth, sid, smod)
+        w, nodes = search(n, zq, qz, qx, xcap, lpar, anchor, pre, W, sdepth, sid, smod, frac)
         tot += nodes
         out[name] = dict(found_weight=int(w), nodes=int(nodes))
         if w >= 0:
@@ -174,7 +192,7 @@ def run(qs, A, B, W, sid=0, smod=1, sdepth=3):
 if __name__ == '__main__':
     spec = json.loads(sys.argv[1])
     t = time.time()
-    r = run(spec['qs'], spec['A'], spec['B'], spec['W'], spec.get('sid', 0), spec.get('smod', 1), spec.get('sdepth', 3))
-    r.update(sid=spec.get('sid', 0), smod=spec.get('smod', 1))
+    r = run(spec['qs'], spec['A'], spec['B'], spec['W'], spec.get('sid', 0), spec.get('smod', 1), spec.get('sdepth', 3), spec.get('frac', 0))
+    r.update(sid=spec.get('sid', 0), smod=spec.get('smod', 1), frac=spec.get('frac', 0))
     r.update(qs=spec['qs'], A=spec['A'], B=spec['B'], secs=round(time.time() - t, 1))
     print(json.dumps(r), flush=True)

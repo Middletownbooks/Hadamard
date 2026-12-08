@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _so, _src = os.path.join(HERE, 'libqcode.so'), os.path.join(HERE, 'qcode.c')
 if not os.path.exists(_so) or os.path.getmtime(_so) < os.path.getmtime(_src):
     import subprocess
-    subprocess.check_call(['gcc', '-O3', '-march=native', '-fPIC', '-shared', '-o', _so, _src])
+    subprocess.check_call(['gcc', '-O3', '-march=native', '-fPIC', '-shared', '-o', _so, _src, '-lm'])
 _lib = ctypes.CDLL(_so)
 IP = np.ctypeslib.ndpointer(dtype=np.int32, flags='C_CONTIGUOUS')
 UP = np.ctypeslib.ndpointer(dtype=np.uint64, flags='C_CONTIGUOUS')
@@ -22,6 +22,11 @@ _lib.dfs_cert.argtypes = [ctypes.c_int, ctypes.c_int, IP, IP, IP, IP, ctypes.c_i
                           ctypes.c_int, CP, ctypes.c_int, ctypes.c_int, ctypes.c_longlong, ctypes.c_int, ctypes.c_int,
                           ctypes.c_int, LP, IP]
 _lib.dfs_cert.restype = ctypes.c_int
+_lib.set_bound_mode.argtypes = [ctypes.c_int]
+
+
+def set_bound_mode(b):
+    _lib.set_bound_mode(int(b))
 
 
 def factorint(n):

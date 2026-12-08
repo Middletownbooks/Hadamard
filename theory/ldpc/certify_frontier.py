@@ -10,7 +10,7 @@ import sys, os, json, time, argparse
 import numpy as np
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from qlib import Group, analyze, checks, dfs
+from qlib import Group, analyze, checks, dfs, set_bound_mode
 from frontier import load, pareto
 from xcheck import is_x_logical
 
@@ -25,7 +25,8 @@ def grp(qs):
 
 
 def _cert_part(args):
-    qs, A, B, W, anchor, left_excl, sdepth, sid, smod, nlim = args
+    qs, A, B, W, anchor, left_excl, sdepth, sid, smod, nlim = args[:10]
+    set_bound_mode(args[10] if len(args) > 10 else 0)
     G = grp(qs)
     info = analyze(G, A, B, iters=0)
     C = checks(G, A, B)
@@ -37,14 +38,14 @@ def _cert_part(args):
     return rv, w, nodes, supp.tolist()
 
 
-def certify(pool, qs, A, B, W, smod=48, sdepth=3, nlim=10**14):
+def certify(pool, qs, A, B, W, smod=48, sdepth=3, nlim=10**14, bound=0):
     """True if no X-logical of weight <= W (complete), else (w, support) of a lighter logical; nodes; seconds"""
     G = grp(qs)
     m = G.m
     t = time.time()
     tot = 0
     for anchor, left in ((0, False), (m, True)):
-        jobs = [(qs, A, B, W, anchor, left, sdepth, i, smod, nlim) for i in range(smod)]
+        jobs = [(qs, A, B, W, anchor, left, sdepth, i, smod, nlim, bound) for i in range(smod)]
         found = None
         for rv, w, nodes, supp in pool.imap_unordered(_cert_part, jobs):
             tot += nodes

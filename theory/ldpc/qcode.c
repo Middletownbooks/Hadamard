@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 typedef uint64_t u64;
 #define WMAX 32   /* up to 2048 qubits */
@@ -175,6 +176,8 @@ static int wt, *supp, bestw, *bestsupp;
 static long long nodes, nodelim;
 static int split_depth, split_id, split_mod; static long long split_ctr;
 static int fixedW;              /* 1: certification mode (stop at first logical <= Wcap) */
+static int bound_mode = 0;      /* 1: fractional cover bound */
+void set_bound_mode(int b) { bound_mode = b; }
 
 static inline void toggle(int t) {
     par[t] ^= 1;
@@ -207,15 +210,25 @@ static void rec(int depth) {
         return;   /* stabilizer: prune (a lighter logical would exist) */
     }
     if (wt + (nun + maxcw - 1) / maxcw > Wcap) return;
-    if (split_mod > 1 && depth == split_depth) { long long c = split_ctr++; if (c % split_mod != split_id) return; }
-    /* MRV: unsatisfied check with fewest undecided qubits */
+    /* MRV: unsatisfied check with fewest undecided qubits; with bound_mode 1 also the fractional cover bound
+       sum_t 1/m_t over unsatisfied checks t, m_t = max over undecided q in t of #unsatisfied checks at q.
+       Any completion S' covers every unsatisfied check, and sum_t 1/m_t <= sum_{q in S'} sum_{t ni q} 1/m_t <= |S'|. */
     int bc = -1, bu = 1 << 30;
+    double lb = 0.0;
     for (int i = 0; i < nun; i++) {
-        int t = ulist[i], u = 0;
-        for (int j = zoff[t]; j < zoff[t + 1]; j++) if (!dec[zidx[j]]) u++;
-        if (u < bu) { bu = u; bc = t; if (u <= 1) break; }
+        int t = ulist[i], u = 0, mt = 0;
+        for (int j = zoff[t]; j < zoff[t + 1]; j++) {
+            int q = zidx[j];
+            if (dec[q]) continue;
+            u++;
+            if (bound_mode) { int c = 0; for (int r = qzoff[q]; r < qzoff[q + 1]; r++) c += par[qzidx[r]]; if (c > mt) mt = c; }
+        }
+        if (u == 0) return;
+        if (bound_mode) lb += 1.0 / mt;
+        if (u < bu) { bu = u; bc = t; if (u <= 1 && !bound_mode) break; }
     }
-    if (bu == 0) return;
+    if (bound_mode && wt + (int)ceil(lb - 1e-9) > Wcap) return;
+    if (split_mod > 1 && depth == split_depth) { long long c = split_ctr++; if (c % split_mod != split_id) return; }
     int excl[64], ne = 0;
     for (int j = zoff[bc]; j < zoff[bc + 1]; j++) {
         int q = zidx[j];
