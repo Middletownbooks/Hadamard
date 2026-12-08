@@ -29,7 +29,8 @@ poly = f"A = {' + '.join(mono(v) for v in A)}, B = {' + '.join(mono(v) for v in 
 D = json.load(open('pub/qldpc/codes.json'))
 D['codes'] = [c for c in D['codes'] if c['name'] != name]
 D['codes'].append(dict(name=name, n=2 * G.m, k=r['k'], d=spec['d'], group=' x '.join(f'Z{q}' for q in spec['qs']),
-                       orders=list(spec['qs']), A=A, B=B, polynomials=poly, witness=[int(q) for q in r['best']]))
+                       orders=list(spec['qs']), A=A, B=B, polynomials=poly, witness=[int(q) for q in r['best']],
+                       check_weight=len(A) + len(B)))
 D['codes'].sort(key=lambda c: (c['n'], c['k']))
 json.dump(D, open('pub/qldpc/codes.json', 'w'), indent=1)
 print(name, poly)

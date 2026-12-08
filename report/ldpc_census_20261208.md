@@ -101,6 +101,10 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
+7. **Weight 8 adds 18 exact records in the board's w ≤ 8 cell, at n = 104–152 [M]** (§7). Weight 7 adds none (§5).
+   - All 18 are in `pub/qldpc/codes.json`, with `check_weight` 8; `verify.py` passes all 26 codes.
+   - Best kd²/n among them: [[120,22,10]] at 18.3 and [[112,14,12]] at 18.0.
+
 ## 1. Census numbers [M]
 
 - **Scope:** every abelian G with 3 ≤ |G| ≤ 200, 2-groups excluded (for 3+3 supports they give k = 0): 344 groups,
@@ -293,6 +297,22 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     (Z₄ × Z₁₇) and [[138,2,19]] (Z₃ × Z₂₃).
   - Caveat: Pareto cells were chosen on census bounds, and only the top 3 codes of each were tried. All seven
     certified at their bounds, so nothing they could have hidden was missed.
-- **Sampled pass, n = 122–240** (24 groups, 15 minutes each): running. Its survivors are mostly k = 2 codes whose
-  bounds sit 1–4 above the board's d = 25 at n ≈ 230. At this size random-search bounds are unreliable, and
-  certification costs hours per code.
+- **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
+  - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
+    random-search bounds are unreliable, and certification costs hours per code.
+  - The five cheapest Pareto cells (bound one above the board threshold, d ≤ 20) were certified with `cert_open.py`,
+    trying up to three codes per cell (`cert_w8s.log`).
+  - **Three new records over Z₂ × Z₂ × Z₁₉**, exact by both engines with an independently checked witness:
+
+| code | A, B (x² = y² = 1, z¹⁹ = 1) | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
+|---|---|---|---|---|---|
+| [[152,2,20]] | A = 1 + z + z³ + yz¹⁶, B = 1 + z⁵ + yz¹¹ + xz⁷ | 5.3 | 19 | [[160,4,20]] (w8) | 1.4e+09 / 1.4e+09 |
+| [[152,4,19]] | A = 1 + z + yz² + yz¹⁶, B = 1 + z⁴ + yz¹² + xyz⁶ | 9.5 | 18 | [[160,4,19]] (w8) | 4.5e+08 / 4.4e+08 |
+| [[152,6,18]] | A = 1 + yz + xz³ + xyz⁸, B = 1 + yz⁴ + xz¹³ + xyz⁵ | 12.8 | 17 | [[156,8,18]] (w8) | 1.2e+08 / 1.2e+08 |
+
+  - **Two cells failed, both over Z₉ × Z₃ × Z₃.** All three codes tried in each cell found a lighter logical at the
+    first step:
+    - [[162,6]]: bound 19, but each code has d = 18, which only ties the board;
+    - [[162,10]]: bound 17, but each code has d = 15, below the board's 16.
+  - Lesson: at n ≈ 160, census bounds overstated d by 1–2 in two cells out of five.
+  - The remaining sampled cells (n = 184–238, d = 21–29) would take hours to days each and are not attempted.
