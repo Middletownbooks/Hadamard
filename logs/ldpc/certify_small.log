@@ -1,1 +1,6 @@
 {"n": 168, "k": 4, "k_independent": 4, "group": "Z4xZ3xZ7", "qs": [4, 3, 7], "A": [0, 8, 56], "B": [0, 29, 82], "ub": 18, "witness_ok": true, "none_below": true, "nodes": 180925200, "secs": 5.0, "d_exact": 18}
+{"n": 168, "k": 4, "k_independent": 4, "group": "Z4xZ3xZ7", "qs": [4, 3, 7], "A": [0, 8, 56], "B": [0, 40, 71], "ub": 18, "witness_ok": true, "none_below": true, "nodes": 180256792, "secs": 5.1, "d_exact": 18}
+{"n": 216, "k": 8, "k_independent": 8, "group": "Z2xZ2xZ27", "qs": [2, 2, 27], "A": [0, 28, 56], "B": [0, 31, 71], "ub": 18, "witness_ok": true, "none_below": true, "nodes": 149900741, "secs": 4.1, "d_exact": 18}
+{"n": 216, "k": 8, "k_independent": 8, "group": "Z2xZ2xZ27", "qs": [2, 2, 27], "A": [0, 28, 56], "B": [0, 40, 71], "ub": 18, "witness_ok": true, "none_below": true, "nodes": 154505385, "secs": 4.0, "d_exact": 18}
+{"n": 234, "k": 4, "k_independent": 4, "group": "Z9xZ13", "qs": [9, 13], "A": [0, 13, 66], "B": [0, 28, 95], "ub": 22, "witness_ok": true, "none_below": true, "nodes": 16799895027, "secs": 578.3, "d_exact": 22}
+{"n": 234, "k": 4, "k_independent": 4, "group": "Z9xZ13", "qs": [9, 13], "A": [0, 13, 66], "B": [0, 30, 93], "ub": 22, "witness_ok": true, "none_below": true, "nodes": 17138261661, "secs": 597.5, "d_exact": 22}
