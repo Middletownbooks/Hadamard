@@ -46,8 +46,9 @@ name = f"n{2 * l * m}_k{r['k']}_d{spec['d']}"
 poly = f"A = {fmt(A)}, B = {fmt(B)}" + (f" (x^{l} = y^{m} = 1)" if m > 1 else '')
 D = json.load(open('pub/qldpc/codes.json'))
 D['codes'] = [c for c in D['codes'] if c['name'] != name]
-D['codes'].append(dict(name=name, n=2 * l * m, k=r['k'], d=spec['d'], group=grp, l=l, m=m, A=[list(a) for a in A],
-                       B=[list(b) for b in B], polynomials=poly, witness=[int(q) for q in r['best']]))
+D['codes'].append(dict(name=name, n=2 * l * m, k=r['k'], d=spec['d'], group=grp, orders=[l] + ([m] if m > 1 else []),
+                       A=[list(a)[:1 + (m > 1)] for a in A], B=[list(b)[:1 + (m > 1)] for b in B],
+                       polynomials=poly, witness=[int(q) for q in r['best']]))
 D['codes'].sort(key=lambda c: (c['n'], c['k']))
 json.dump(D, open('pub/qldpc/codes.json', 'w'), indent=1)
 print(name, grp, poly)

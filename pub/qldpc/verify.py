@@ -1,6 +1,6 @@
 """Standalone check of the three codes in codes.json (Python 3 + numpy only).
 
-For each code: builds H_X = [A | B] and H_Z = [B^T | A^T] over G = Z_l x Z_m from the monomial lists, checks
+For each code: builds H_X = [A | B] and H_Z = [B^T | A^T] over G = Z_o1 x ... x Z_or from the coordinate lists, checks
 H_X H_Z^T = 0, computes k = n - rank H_X - rank H_Z over GF(2), and checks that the stored witness is an X-logical
 of the stated weight (commutes with every Z-check and is not in the X-stabilizer row space). The lower bound d >= the
 stated value rests on the exhaustive searches recorded in codes.json (two independent implementations).
@@ -30,15 +30,17 @@ def rank2(M):
     return r
 
 
-def build(l, m, A, B):
-    N = l * m
-    idx = lambda a, b: (a % l) * m + (b % m)
+def build(orders, A, B):
+    orders = list(orders)
+    N = int(np.prod(orders))
+    coords = np.array(np.unravel_index(np.arange(N), orders)).T.reshape(N, len(orders))
+    idx = lambda v: int(np.ravel_multi_index(tuple(int(x) % o for x, o in zip(v, orders)), orders))
+
     def mat(S, sign):
         M = np.zeros((N, N), np.uint8)
         for h in range(N):
-            ha, hb = divmod(h, m)
-            for (a, b) in S:
-                M[h, idx(ha + sign * a, hb + sign * b)] ^= 1
+            for s in S:
+                M[h, idx(coords[h] + sign * np.array(s))] ^= 1
         return M
     HX = np.hstack([mat(A, 1), mat(B, 1)])
     HZ = np.hstack([mat(B, -1), mat(A, -1)])
@@ -46,7 +48,7 @@ def build(l, m, A, B):
 
 
 for c in json.load(open(os.path.join(HERE, 'codes.json')))['codes']:
-    HX, HZ = build(c['l'], c['m'], c['A'], c['B'])
+    HX, HZ = build(c['orders'], c['A'], c['B'])
     n = HX.shape[1]
     css = not ((HX.astype(int) @ HZ.T.astype(int)) % 2).any()
     rX, rZ = rank2(HX), rank2(HZ)
