@@ -298,10 +298,13 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     (Z₄ × Z₁₇) and [[138,2,19]] (Z₃ × Z₂₃).
   - Caveat: Pareto cells were chosen on census bounds, and only the top 3 codes of each were tried. All seven
     certified at their bounds, so nothing they could have hidden was missed.
-- **Exhaustive pass, n = 142–150** (11 groups; 10 done, 24,117,227 codes; Z₇₁ still running):
-  - 10,828 survivors; 18 disconnected.
+- **Exhaustive pass, n = 142–150** (11 groups, 25,491,817 codes):
+  - 11,322 survivors; 18 disconnected.
   - `pareto_cells.py` builds the cells: connected survivors, best bound per (n, k), and removal of cells dominated
     by another cell's bound or by our own exact codes. It reproduces the n = 122–140 cells exactly.
+  - It also raises each cell's threshold to our own best exact code with n′ ≤ n and k′ ≥ k, since a code at or below
+    that level would be dominated by one of ours.
+  - Z₇₁ contributes only [[142,2,≤19]] codes, which our [[138,2,19]] dominates.
   - Five Pareto cells: [[144,2,≤20]], [[144,6,≤18]], [[144,8,≤17]], [[148,4,≤19]] and [[150,10,≤17]].
   - **Four new records so far**, exact by both engines with an independently checked witness:
 
@@ -316,7 +319,10 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - In the [[148,4]] cell the first code tried had d = 18, which only ties the board; the second reached 19.
   - [[148,4,19]] dominates our [[152,4,19]], and [[144,6,18]] dominates our [[152,6,18]]. Both n = 152 codes have
     been removed from the bundle.
-  - Still being certified: [[144,2,≤20]], up to five codes.
+  - Still being certified: [[144,2,≤20]], up to five codes. Only d = 20 counts, because our [[138,2,19]] dominates
+    a [[144,2,19]].
+  - If it fails, its bound no longer hides [[148,2,≤20]] and [[150,2,≤20]] (board needs d > 19). Those are queued as
+    the fallback.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
     random-search bounds are unreliable, and certification costs hours per code.
