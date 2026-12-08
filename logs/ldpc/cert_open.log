@@ -1,0 +1,1 @@
+{"cell": [306, 4], "n": 306, "k": 4, "group": "Z3xZ3xZ17", "qs": [3, 3, 17], "A": [0, 18, 53], "B": [0, 27, 125], "ub_start": 26, "T": 24, "steps": [{"engine": "C", "W": 25, "nodes": 15869138153, "secs": 2106.4, "none": true}, {"engine": "numba", "W": 25, "none": true, "nodes": 21874168078, "secs": 5076.6}], "ub_final": 26, "witness_ok": true, "d_exact": 26, "record": true}
