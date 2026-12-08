@@ -55,6 +55,14 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
     added = np.full(MAXD, -1, np.int64)
     nodes = 0
     sctr = np.zeros(1, np.int64)
+    maxcw = 1
+    for q in range(n):
+        c = 0
+        for t in qz[q]:
+            if t >= 0:
+                c += 1
+        if c > maxcw:
+            maxcw = c
 
     # include anchor
     state[anchor] = 1; wt = 1
@@ -77,7 +85,7 @@ def search(n, zq, qz, qx, xcap, lpar, anchor, preex, W, sdepth, sid, smod, frac)
                 if lm != 0:
                     return wt, nodes
                 dead = True
-            elif wt + (nun + 2) // 3 > W:
+            elif wt + (nun + maxcw - 1) // maxcw > W:
                 dead = True
             elif smod > 1 and depth == sdepth and (sctr[0] % smod != sid):
                 sctr[0] += 1

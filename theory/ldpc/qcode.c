@@ -106,6 +106,9 @@ static inline int is_logical(const u64 *c, const u64 *L, int k, int W) {
 
 /* analyze: returns k (>=0); fills zlog (k x W words, caller allocates n*W), dub (upper bound, 0 if k=0), best support.
  * isd_iters: number of random information sets. */
+static int stop_at = 0;
+void set_stop_at(int s) { stop_at = s; }
+
 int analyze(int m, const int *add, const int *neg, const int *A, int wa, const int *B, int wb,
             int isd_iters, u64 sd, int *out, u64 *zlog, u64 *best) {
     int n = 2 * m, W = (n + 63) >> 6;
@@ -135,6 +138,7 @@ int analyze(int m, const int *add, const int *neg, const int *A, int wa, const i
     int dub = n + 1, pairs = isd_iters > 0 && (sd & 1ULL << 63) == 0;
     seed(sd);
     for (int it = 0; it < isd_iters; it++) {
+        if (dub <= stop_at) break;
         for (int i = 0; i < n; i++) order[i] = i;
         for (int i = n - 1; i > 0; i--) { int j = rnd() % (i + 1); int t = order[i]; order[i] = order[j]; order[j] = t; }
         memcpy(G, Gz, sizeof(u64) * (size_t)K * W);

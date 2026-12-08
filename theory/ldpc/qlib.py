@@ -23,6 +23,11 @@ _lib.dfs_cert.argtypes = [ctypes.c_int, ctypes.c_int, IP, IP, IP, IP, ctypes.c_i
                           ctypes.c_int, LP, IP]
 _lib.dfs_cert.restype = ctypes.c_int
 _lib.set_bound_mode.argtypes = [ctypes.c_int]
+_lib.set_stop_at.argtypes = [ctypes.c_int]
+
+
+def set_stop_at(s):
+    _lib.set_stop_at(int(s))
 
 
 def set_bound_mode(b):
