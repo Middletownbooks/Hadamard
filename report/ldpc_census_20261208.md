@@ -14,7 +14,7 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
 
 ## 0. Bottom line
 
-1. **Five codes, not on the QEC Challenge board and not dominated by any board code, have exact distances [M].**
+1. **Eight codes, not on the QEC Challenge board and not dominated by any board code, have exact distances [M].**
    - All have check weight 6, are two-block (generalized or bivariate bicycle) codes over abelian groups, and are
      connected (not disjoint copies of a smaller code).
    - Their records would be in the board's "unrestricted · w ≤ 6" cell.
@@ -26,10 +26,13 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    | **[[234,4,22]]** | Z₁₁₇ | A = 1 + x¹⁴ + x⁹¹, B = 1 + x² + x⁴³ | 8.27 | [[246,4,22]] |
    | **[[336,14,18]]** | Z₈₄ × Z₂ | A = 1 + x¹⁷ + x⁶⁴y, B = 1 + x⁷¹ + x⁵²y | 13.50 | [[340,16,18]] |
    | **[[270,4,24]]** | Z₁₃₅ | A = 1 + x¹¹ + x⁵⁵, B = 1 + x⁴ + x¹⁰¹ | 8.53 | [[276,4,24]] |
+   | **[[306,4,26]]** | Z₃ × Z₅₁ | A = 1 + y + xy³⁶, B = 1 + y¹⁰ + x²y⁴⁰ | 8.84 | [[318,4,26]] |
+   | **[[336,6,26]]** | Z₁₆₈ | A = 1 + x⁷³ + x¹²⁰, B = 1 + x + x¹¹⁵ | 12.07 | [[350,6,26]] |
+   | **[[378,8,26]]** | Z₃³ × Z₇ | A = 1 + zu + yu³, B = 1 + xu + x²yzu⁵ | 14.31 | [[420,8,26]] |
 
-   - [[336,14,18]] is the one with the most practical interest. Its kd²/n of 13.5 is close to the best weight-6
-     two-block code known below n = 300, Bicycle Race's non-abelian [[288,16,16]] at 14.2.
-   - Four of the codes would push weight-6 entries off the board's front:
+   - [[378,8,26]] (kd²/n 14.3) and [[336,14,18]] (13.5) have the most practical interest. Both are near or above the
+     best weight-6 two-block code known below n = 300, Bicycle Race's non-abelian [[288,16,16]] at 14.2.
+   - Seven of the codes would push weight-6 entries off the board's front:
 
      | code | displaced board entries |
      |---|---|
@@ -37,6 +40,9 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
      | [[216,8,18]] | [[234,8,18]] |
      | [[234,4,22]] | [[246,4,22]] |
      | [[270,4,24]] | [[276,4,24]] |
+     | [[306,4,26]] | [[318,4,26]] |
+     | [[336,6,26]] | [[350,6,26]] |
+     | [[378,8,26]] | [[420,8,26]] |
      | [[336,14,18]] | none: it fills a gap (the nearest board code is [[340,16,18]]) |
 
 2. **Every distance is exact, and each lower bound comes from two independently written searches.**
@@ -50,6 +56,14 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
      | [[234,4,22]] | 1.7·10¹⁰ nodes, 10 min | 2.0·10¹⁰ nodes, 25 min |
      | [[336,14,18]] | 1.6·10⁸ nodes | 1.6·10⁸ nodes |
      | [[270,4,24]] | 1.5·10¹¹ nodes, 69 min on 2 cores | 1.7·10¹¹ nodes, 4-way split, 65 min |
+     | [[306,4,26]] | 1.6·10¹⁰ nodes, 35 min (fractional bound) | 2.2·10¹⁰ nodes, 85 min (fractional bound) |
+     | [[336,6,26]] | 1.2·10¹⁰ nodes, 26 min | 1.3·10¹⁰ nodes, 46 min |
+     | [[378,8,26]] | 7.2·10⁹ nodes, 20 min | 7.1·10⁹ nodes, 53 min |
+
+     The last three use the fractional-cover pruning bound. Each unsatisfied check t needs a new column, and
+     Σ_t 1/m_t ≤ the number of columns still to add, where m_t is the largest number of unsatisfied checks any free
+     column of t touches. It was added to both engines independently and validated on every control (same verdicts,
+     17–58× fewer nodes).
 
    - **Upper bound and k:** a weight-d witness logical and k are checked by `xcheck.py`, which shares no code with
      the C library. `pub/qldpc/verify.py` checks them again from the saved matrices, using numpy only.
@@ -70,13 +84,11 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
 4. **The symmetric-code idea did not produce these codes [M].** None has a group-automorphism symmetry beyond
    translations. All come from the unrestricted census.
 
-5. **Open candidates at n ≥ 300 (upper bounds only) [M, E].**
-   - Eleven more cells beat the board's threshold on upper bounds that survive 76,650 rounds of random search.
-   - Five of them are on the census's own front: [[306,4,≤26]], [[336,6,≤26]], [[364,6,≤28]], [[378,8,≤26]] and
-     [[390,4,≤30]]. The other six are dominated by these, if the bounds hold.
-   - Certifying them exactly with this engine costs about 1.6·10¹² nodes at W = 25. That is about 5–6 hours per code
-     on 4 cores, measured growth ×10 per +2 in W (`logs/ldpc/exact_scaling.jsonl`). It is ×10 again at W = 27–29.
-   - They are reported as candidates only. Their true distances may be lower.
+5. **Open candidates at n ≥ 300 [M, E].**
+   - Of the five front cells left after 76,650 rounds of random search, three are now certified records: [[306,4,26]],
+     [[336,6,26]] and [[378,8,26]].
+   - [[364,6,≤28]] (board needs d > 26) is being certified (W = 27, estimated several hours per engine).
+   - [[390,4,≤30]] (board needs d > 28) is not attempted: an estimated 10× more again.
 
 6. **Gate (scope §2 step 3): passed, modestly.**
    - The census adds a handful of frontier points where earlier exhaustive searches stopped reporting (a kd²/n bar,
@@ -197,3 +209,39 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
 
   The board is densest exactly there (Bicycle Race and many AI-model submissions), so the yield per CPU-hour is
   expected to fall [E].
+
+
+## 5. Weight 7 (3 + 4 supports), board cell w ≤ 8 [M]
+
+- **Scope:** `census7.py` covers every abelian G with 30 ≤ |G| ≤ 120 (n ≤ 240) that is not a 2-group: 156 groups and
+  8,584,737 codes with k > 0, in 1.9 CPU-hours.
+- **k > 0 filter:** validated for 4-sets (4,200 random pairs, 0 mismatches).
+- **Screening:** each code got a random search that stops as soon as a logical of weight ≤ T(n, k) appears, where T is
+  the best d of a board code with w ≤ 8, n′ ≤ n and k′ ≥ k.
+- **Result: no record.**
+  - 94 codes survived 400 rounds.
+  - 19 of them are disconnected: direct sums of a [[14,6,3]] code ([[98,42,3]] up to [[238,102,3]]).
+  - All 75 connected survivors are dominated after at most 3,000 more rounds (`w7_filter.py`).
+  - The board's w ≤ 8 front at n ≤ 240 is out of reach for abelian 3 + 4 two-block codes.
+
+## 6. Circuit pilot [M]
+
+- **Circuits** (`circuits.py`): a translation-invariant memory experiment that measures all X-checks, then all
+  Z-checks.
+  - One ancilla per check, and one CNOT order per check type (12 two-qubit layers per round).
+  - stim 1.16.0, uniform circuit-level noise.
+- **Exact hook distance** (`hooks.py`): the minimum number of faults that make a logical error, counting single data
+  errors plus hook errors. A hook is one ancilla fault spreading to the remaining CNOT targets of its check. The C
+  search runs on the augmented column set, one anchor per column type.
+- **Gross code [[144,12,12]], every CNOT order:** 720 X-type and 720 Z-type orders.
+  - Screen, then exact runs on the survivors, then exact runs at W = 10 on the last 16 candidates.
+  - Every order has a hook fault set of weight ≤ 10 in both bases.
+  - So no schedule of this class preserves d = 12, and none beats IBM's depth-8 circuit (10).
+- **stim's heuristic is not reliable here.** `search_for_undetectable_logical_errors` reported 12 for one of these
+  schedules, whose exact hook distance is 8. Heuristic circuit-distance claims, such as the board's "claimed upper
+  bound", can overstate a schedule's distance by several.
+- **Our codes:** whether some order gives [[168,4,18]] a hook distance ≥ 16 (which would beat the board's
+  [[174,4,≤15]] circuit) is running at low priority. Exact hook searches at W ≈ 15–17 for n ≈ 170 take hours per
+  order.
+- **What it would take:** keeping d_circ = d for these codes will likely need flag qubits or interleaved schedules,
+  plus a faster exact circuit-distance method.
