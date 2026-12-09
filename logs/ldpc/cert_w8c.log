@@ -26,3 +26,26 @@
 04:05 container restart (04:04) lost the [[152,4]] run (no result); restarting
 {"cell": [152, 4], "n": 152, "k": 4, "group": "Z4xZ19", "qs": [4, 19], "A": [0, 1, 19, 74], "B": [0, 3, 34, 62], "ub_start": 20, "T": 19, "steps": [{"engine": "C", "W": 19, "nodes": 1799185987, "secs": 301.1, "none": true}, {"engine": "numba", "W": 19, "none": true, "nodes": 1849305377, "secs": 424.1}], "ub_final": 20, "witness_ok": true, "d_exact": 20, "record": true}
 04:17 starting [[158,2]] (T = 20, our [[144,2,20]]; up to 5 codes)
+{"cell": [158, 2], "n": 158, "k": 2, "group": "Z79", "qs": [79], "A": [0, 1, 4, 35], "B": [0, 5, 63, 72], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 3903049585, "secs": 723.8, "none": false, "lighter": 20, "lighter_ok": true}]}
+{"cell": [158, 2], "n": 158, "k": 2, "group": "Z79", "qs": [79], "A": [0, 1, 4, 35], "B": [0, 5, 63, 72], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 3903049585, "secs": 723.8, "none": false, "lighter": 20, "lighter_ok": true}], "ub_final": 20, "record": false}
+{"cell": [158, 2], "n": 158, "k": 2, "group": "Z79", "qs": [79], "A": [0, 1, 5, 35], "B": [0, 3, 18, 46], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 4637500529, "secs": 801.2, "none": false, "lighter": 20, "lighter_ok": true}]}
+{"cell": [158, 2], "n": 158, "k": 2, "group": "Z79", "qs": [79], "A": [0, 1, 5, 35], "B": [0, 3, 18, 46], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 4637500529, "secs": 801.2, "none": false, "lighter": 20, "lighter_ok": true}], "ub_final": 20, "record": false}
+{"cell": [158, 2], "n": 158, "k": 2, "group": "Z79", "qs": [79], "A": [0, 1, 6, 28], "B": [0, 4, 35, 72], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 4535252464, "secs": 813.3, "none": false, "lighter": 19, "lighter_ok": true}]}
+{"cell": [158, 2], "n": 158, "k": 2, "group": "Z79", "qs": [79], "A": [0, 1, 6, 28], "B": [0, 4, 35, 72], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 4535252464, "secs": 813.3, "none": false, "lighter": 19, "lighter_ok": true}], "ub_final": 19, "record": false}
+{"survivors": 39144, "disconnected": 77, "cells": 11, "pareto": 6}
+[152, 4] T 20 T_board 18 ub 20 codes 1
+[154, 8] T 18 T_board 17 ub 18 codes 5
+[160, 2] T 20 T_board 20 ub 21 codes 23
+[160, 6] T 19 T_board 18 ub 19 codes 41
+[160, 10] T 18 T_board 16 ub 18 codes 30
+[160, 24] T 10 T_board 9 ub 10 codes 10
+04:56 [[158,2]] failed; fallback cells: [{"cell": [160, 2], "T": 20, "T_board": 20, "codes": [{"qs": [16, 5], "A": [0, 1, 5, 23], "B": [0, 6, 36, 43], "ub": 21}, {"qs": [16, 5], "A": [0, 1, 5, 34], "B": [0, 7, 22, 48], "ub": 21}, {"qs": [16
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 23], "B": [0, 6, 36, 43], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 3978664373, "secs": 668.5, "none": false, "lighter": 20, "lighter_ok": true}]}
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 23], "B": [0, 6, 36, 43], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 3978664373, "secs": 668.5, "none": false, "lighter": 20, "lighter_ok": true}], "ub_final": 20, "record": false}
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 34], "B": [0, 7, 22, 48], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 3030546566, "secs": 515.2, "none": false, "lighter": 19, "lighter_ok": true}]}
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 34], "B": [0, 7, 22, 48], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 3030546566, "secs": 515.2, "none": false, "lighter": 19, "lighter_ok": true}], "ub_final": 19, "record": false}
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 67], "B": [0, 13, 54, 69], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 6508432387, "secs": 1155.8, "none": false, "lighter": 20, "lighter_ok": true}]}
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 67], "B": [0, 13, 54, 69], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 6508432387, "secs": 1155.8, "none": false, "lighter": 20, "lighter_ok": true}], "ub_final": 20, "record": false}
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 78], "B": [0, 17, 38, 56], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 4448631779, "secs": 829.7, "none": false, "lighter": 20, "lighter_ok": true}]}
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 78], "B": [0, 17, 38, 56], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 4448631779, "secs": 829.7, "none": false, "lighter": 20, "lighter_ok": true}], "ub_final": 20, "record": false}
+06:01 starting n=168 cells [[168,22]], [[168,18]], [[168,12]], [[168,8]]
