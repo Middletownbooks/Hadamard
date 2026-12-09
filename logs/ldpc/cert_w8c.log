@@ -1,0 +1,16 @@
+{"cell": [148, 4], "n": 148, "k": 4, "group": "Z2xZ37", "qs": [2, 37], "A": [0, 1, 4, 27], "B": [0, 5, 47, 71], "ub_start": 19, "T": 18, "steps": [{"engine": "C", "W": 18, "nodes": 575413703, "secs": 216.8, "none": false, "lighter": 18, "lighter_ok": true}]}
+{"cell": [148, 4], "n": 148, "k": 4, "group": "Z2xZ37", "qs": [2, 37], "A": [0, 1, 4, 27], "B": [0, 5, 47, 71], "ub_start": 19, "T": 18, "steps": [{"engine": "C", "W": 18, "nodes": 575413703, "secs": 216.8, "none": false, "lighter": 18, "lighter_ok": true}], "ub_final": 18, "record": false}
+{"cell": [148, 4], "n": 148, "k": 4, "group": "Z2xZ37", "qs": [2, 37], "A": [0, 1, 39, 49], "B": [0, 4, 47, 56], "ub_start": 19, "T": 18, "steps": [{"engine": "C", "W": 18, "nodes": 520765025, "secs": 200.0, "none": true}, {"engine": "numba", "W": 18, "none": true, "nodes": 546799039, "secs": 226.6}], "ub_final": 19, "witness_ok": true, "d_exact": 19, "record": true}
+{"cell": [150, 10], "n": 150, "k": 10, "group": "Z3xZ25", "qs": [3, 25], "A": [0, 1, 3, 38], "B": [0, 7, 49, 50], "ub_start": 17, "T": 16, "steps": [{"engine": "C", "W": 16, "nodes": 30572947, "secs": 7.4, "none": true}, {"engine": "numba", "W": 16, "none": true, "nodes": 31466109, "secs": 11.1}], "ub_final": 17, "witness_ok": true, "d_exact": 17, "record": true}
+23:45 starting n=144 cells
+{"cell": [144, 8], "n": 144, "k": 8, "group": "Z4xZ2xZ9", "qs": [4, 2, 9], "A": [0, 10, 18, 60], "B": [0, 20, 49, 71], "ub_start": 17, "T": 16, "steps": [{"engine": "C", "W": 16, "nodes": 35359373, "secs": 8.3, "none": true}, {"engine": "numba", "W": 16, "none": true, "nodes": 37870202, "secs": 12.4}], "ub_final": 17, "witness_ok": true, "d_exact": 17, "record": true}
+{"cell": [144, 6], "n": 144, "k": 6, "group": "Z4xZ2xZ3xZ3", "qs": [4, 2, 3, 3], "A": [0, 1, 18, 30], "B": [0, 21, 52, 68], "ub_start": 18, "T": 17, "steps": [{"engine": "C", "W": 17, "nodes": 167343003, "secs": 38.5, "none": true}, {"engine": "numba", "W": 17, "none": true, "nodes": 168391308, "secs": 55.0}], "ub_final": 18, "witness_ok": true, "d_exact": 18, "record": true}
+23:52 [[144,2]] stopped: restarting with effective T = 19 (our [[138,2,19]])
+23:52 starting [[144,2]] (T = 19, up to 5 codes)
+00:04 container restart lost the [[144,2]] run (no result); restarting
+00:04 starting [[144,2]] (T = 19, up to 5 codes)
+{"cell": [144, 2], "n": 144, "k": 2, "group": "Z8xZ3xZ3", "qs": [8, 3, 3], "A": [0, 1, 12, 22], "B": [0, 5, 13, 39], "ub_start": 20, "T": 19, "steps": [{"engine": "C", "W": 19, "nodes": 2807147851, "secs": 589.8, "none": false, "lighter": 18, "lighter_ok": true}]}
+{"cell": [144, 2], "n": 144, "k": 2, "group": "Z8xZ3xZ3", "qs": [8, 3, 3], "A": [0, 1, 12, 22], "B": [0, 5, 13, 39], "ub_start": 20, "T": 19, "steps": [{"engine": "C", "W": 19, "nodes": 2807147851, "secs": 589.8, "none": false, "lighter": 18, "lighter_ok": true}], "ub_final": 18, "record": false}
+{"cell": [144, 2], "n": 144, "k": 2, "group": "Z8xZ9", "qs": [8, 9], "A": [0, 1, 9, 57], "B": [0, 10, 26, 39], "ub_start": 20, "T": 19, "steps": [{"engine": "C", "W": 19, "nodes": 2390892993, "secs": 526.6, "none": true}, {"engine": "numba", "W": 19, "none": true, "nodes": 2478954169, "secs": 696.7}], "ub_final": 20, "witness_ok": true, "d_exact": 20, "record": true}
+00:34 [[144,2]] certified; fallback cells not needed
+00:34 n=142..150 certification done

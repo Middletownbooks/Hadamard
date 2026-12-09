@@ -101,10 +101,10 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 20 exact records in the board's w ≤ 8 cell, at n = 104–152 [M]** (§7). Weight 7 adds none (§5).
+7. **Weight 8 adds 20 exact records in the board's w ≤ 8 cell, at n = 104–150 [M]** (§7). Weight 7 adds none (§5).
    - All 20 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 28 codes.
    - Best kd²/n among them: [[150,10,17]] at 19.3, then [[120,22,10]] at 18.3 and [[112,14,12]] at 18.0.
-   - Still running: the [[144,2]] cell and the last n = 142 group (§7).
+   - Running: an exhaustive pass at n = 152–160 (§7).
 
 ## 1. Census numbers [M]
 
@@ -306,10 +306,11 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     that level would be dominated by one of ours.
   - Z₇₁ contributes only [[142,2,≤19]] codes, which our [[138,2,19]] dominates.
   - Five Pareto cells: [[144,2,≤20]], [[144,6,≤18]], [[144,8,≤17]], [[148,4,≤19]] and [[150,10,≤17]].
-  - **Four new records so far**, exact by both engines with an independently checked witness:
+  - **Five new records**, exact by both engines with an independently checked witness:
 
 | code | A, B | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
 |---|---|---|---|---|---|
+| [[144,2,20]] | Z₈ × Z₉: A = 1 + y + x + x⁶y³, B = 1 + xy + x²y⁸ + x⁴y³ | 5.6 | 18 (19 with our [[138,2,19]]) | [[160,4,20]] (w8) | 2.4e+09 / 2.5e+09 |
 | [[144,6,18]] | Z₄ × Z₂ × Z₃ × Z₃: A = 1 + u + x + xyz, B = 1 + xz + x²yz²u + x³yzu² | 13.5 | 17 | [[156,8,18]] (w8) | 1.7e+08 / 1.7e+08 |
 | [[144,8,17]] | Z₄ × Z₂ × Z₉: A = 1 + yz + x + x³z⁶, B = 1 + xz² + x²yz⁴ + x³yz⁸ | 16.1 | 16 | [[154,8,17]] (w8) | 3.5e+07 / 3.8e+07 |
 | [[148,4,19]] | Z₂ × Z₃₇: A = 1 + y + xy² + xy¹², B = 1 + y⁴ + xy¹⁰ + xy¹⁹ | 9.8 | 18 | [[160,4,19]] (w8) | 5.2e+08 / 5.5e+08 |
@@ -317,26 +318,29 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
 
   - [[150,10,17]] has the highest kd²/n of any code we have certified, at either weight.
   - In the [[148,4]] cell the first code tried had d = 18, which only ties the board; the second reached 19.
-  - [[148,4,19]] dominates our [[152,4,19]], and [[144,6,18]] dominates our [[152,6,18]]. Both n = 152 codes have
-    been removed from the bundle.
-  - Still being certified: [[144,2,≤20]], up to five codes. Only d = 20 counts, because our [[138,2,19]] dominates
-    a [[144,2,19]].
-  - If it fails, its bound no longer hides [[148,2,≤20]] and [[150,2,≤20]] (board needs d > 19). Those are queued as
-    the fallback.
+  - These dominate all three sampled n = 152 records, which have been removed from the bundle:
+    - [[144,2,20]] dominates [[152,2,20]];
+    - [[148,4,19]] dominates [[152,4,19]];
+    - [[144,6,18]] dominates [[152,6,18]].
+  - In the [[144,2]] cell the first code had d = 18. The second held at W = 19 in both engines, about 10 minutes
+    each on 4 cores. The fallback cells [[148,2,≤20]] and [[150,2,≤20]] are therefore dominated and were not run.
+  - All five Pareto cells of n = 142–150 are settled.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
     random-search bounds are unreliable, and certification costs hours per code.
   - The five cheapest Pareto cells (bound one above the board threshold, d ≤ 20) were certified with `cert_open.py`,
     trying up to three codes per cell (`cert_w8s.log`).
-  - **Three new records over Z₂ × Z₂ × Z₁₉**, exact by both engines with an independently checked witness:
+  - **Three records over Z₂ × Z₂ × Z₁₉**, exact by both engines with an independently checked witness. All three
+    were later superseded by our own n = 144–148 codes (\*):
 
 | code | A, B (x² = y² = 1, z¹⁹ = 1) | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
 |---|---|---|---|---|---|
-| [[152,2,20]] | A = 1 + z + z³ + yz¹⁶, B = 1 + z⁵ + yz¹¹ + xz⁷ | 5.3 | 19 | [[160,4,20]] (w8) | 1.4e+09 / 1.4e+09 |
+| [[152,2,20]]* | A = 1 + z + z³ + yz¹⁶, B = 1 + z⁵ + yz¹¹ + xz⁷ | 5.3 | 19 | [[160,4,20]] (w8) | 1.4e+09 / 1.4e+09 |
 | [[152,4,19]]* | A = 1 + z + yz² + yz¹⁶, B = 1 + z⁴ + yz¹² + xyz⁶ | 9.5 | 18 | [[160,4,19]] (w8) | 4.5e+08 / 4.4e+08 |
 | [[152,6,18]]* | A = 1 + yz + xz³ + xyz⁸, B = 1 + yz⁴ + xz¹³ + xyz⁵ | 12.8 | 17 | [[156,8,18]] (w8) | 1.2e+08 / 1.2e+08 |
 
-  - \* Superseded by our own [[148,4,19]] and [[144,6,18]] (exhaustive pass, above) and removed from the bundle.
+  - \* Superseded by our own [[144,2,20]], [[148,4,19]] and [[144,6,18]] (exhaustive pass, above) and removed from
+    the bundle.
   - **Two cells failed, both over Z₉ × Z₃ × Z₃.** All three codes tried in each cell found a lighter logical at the
     first step:
     - [[162,6]]: bound 19, but each code has d = 18, which only ties the board;
