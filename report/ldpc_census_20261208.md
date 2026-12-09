@@ -101,9 +101,9 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 28 exact records in the board's w ≤ 8 cell, at n = 104–168 [M]** (§7). Weight 7 adds none (§5).
-   - All 28 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 36 codes.
-   - Best kd²/n among them: [[168,12,18]] at 23.1, then [[160,10,18]] at 20.3 and [[150,10,17]] at 19.3.
+7. **Weight 8 adds 29 exact records in the board's w ≤ 8 cell, at n = 104–180 [M]** (§7). Weight 7 adds none (§5).
+   - All 29 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 37 codes.
+   - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[160,10,18]] at 20.3.
    - Running: exhaustive passes at n = 162–180 (§7).
 
 ## 1. Census numbers [M]
@@ -357,7 +357,7 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
 | [[168,12,18]] | Z₂ × Z₂ × Z₃ × Z₇: A = 1 + yu + xu³ + xyzu⁶, B = 1 + yu² + xu⁶ + xyz²u⁵ | 23.1 | 16 | [[180,12,18]] (w8) | 7.9e+07 / 7.8e+07 |
 | [[168,22,12]] | Z₂ × Z₂ × Z₃ × Z₇: A = 1 + zu + yu + xz, B = 1 + zu³ + yzu⁶ + xyu | 18.9 | 10 | [[178,24,13]] (w8) | 2.9e+04 / 2.8e+04 |
 
-  - [[168,12,18]] has kd²/n = 23.1, the highest of any code we have certified.
+  - [[168,12,18]] (kd²/n 23.1) was our best until [[180,14,18]], below.
   - Its bound held only on the second code tried; the first had d = 14, four below its census bound of 18.
   - [[168,18,≤16]] fails: its one code at the bound has d = 14, which only ties the board.
   - Census bounds at n ≈ 168 and k ≥ 12 can be off by up to 4, so cells need several codes tried.
@@ -379,12 +379,16 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     - n = 178 (Z₈₉), n = 188 (Z₂ × Z₄₇) and n = 190 (Z₅ × Z₁₉): only k = 2 cells, bounded 1–2 above the board's
       d = 21–22. They are not certified, for the reason given above.
     - n = 180 (Z₂ × Z₃ × Z₃ × Z₅ and Z₂ × Z₉ × Z₅, 25.4M codes, 137,180 survivors).
-    - Z₈ × Z₁₁ at n = 176 (the other n = 176 groups are still running).
+    - n = 176 (Z₈ × Z₁₁, Z₄ × Z₂ × Z₁₁, Z₂³ × Z₁₁): its only new cells are [[176,4,≤22]] and [[176,6,≤21]].
   - **One new record:** [[180,14,18]] over Z₂ × Z₃ × Z₃ × Z₅, exact by both engines (C 5.8e+07, numba 6.0e+07 nodes)
     with an independently checked witness.
-    - Board needs d > 17; kd²/n = 25.2, the highest of any code we have certified.
-    - Provisional until the remaining n = 172–176 groups finish, since one could dominate it. It is not yet in the
-      bundle.
+    - A = 1 + z + yu + xyu⁴, B = 1 + zu + y²u⁴ + xy²z²u⁴ (x² = y³ = z³ = u⁵ = 1).
+    - Board needs d > 17; nearest board code [[186,14,18]] (w8); kd²/n = 25.2, the highest of any code we have
+      certified.
+    - It is final:
+      - all n = 176 groups are done, and none dominates it;
+      - Z₂ × Z₄₃ (n = 172) can only give k ∈ {2, 4} or k ≥ 30;
+      - Z₃ × Z₂₉ (n = 174) can only give k ∈ {2, 6} or k ≥ 58.
   - Failures, code by code:
     - [[180,16,≤17]]: d = 16;
     - [[180,12,≤19]]: two codes, both d = 18;
