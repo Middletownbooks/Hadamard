@@ -101,8 +101,8 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 31 exact records in the board's w ≤ 8 cell, at n = 104–180 [M]** (§7). Weight 7 adds none (§5).
-   - All 31 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 39 codes.
+7. **Weight 8 adds 32 exact records in the board's w ≤ 8 cell, at n = 104–180 [M]** (§7). Weight 7 adds none (§5).
+   - All 32 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 40 codes.
    - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[160,10,18]] at 20.3.
    - Running: exhaustive passes at n = 162–180 (§7).
 
@@ -429,7 +429,16 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     - W = 20 searches: C 4.1e+09 nodes, numba 4.2e+09 nodes.
     - Board needs d > 20; nearest board code [[176,4,21]] (w8); kd²/n 10.3.
     - All three census-ranked [[172,4]] codes had d = 20.
-  - Being certified in lower-bound mode: [[184,6]], [[176,4]] and [[188,4]], two or three refined codes each.
+  - **Third record from the refined candidates:** [[176,4,22]] over Z₄ × Z₂ × Z₁₁, exact by both engines with an
+    independently checked witness.
+    - A = 1 + z + yz³ + xz⁴, B = 1 + yz⁴ + xyz⁵ + x²yz⁹.
+    - W = 21 searches: C 1.2e+10 nodes (40 min), numba 1.2e+10 nodes (51 min).
+    - It beats the board's own [[176,4,21]] (board needs d > 21); nearest board code [[192,4,22]] (w8);
+      kd²/n 11.0.
+  - **[[184,6]] over Z₄ × Z₂₃ is a record with 21 ≤ d ≤ 22** (lower-bound mode, W = 20: C 3.4e+09, numba 3.5e+09
+    nodes; checked witness of weight 22). An exact W = 21 run is queued; it enters the bundle once d is pinned and
+    the last n = 182 group has finished.
+  - Being certified in lower-bound mode: [[188,4]], two refined codes.
   - Not attempted: every k = 2 cell.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
