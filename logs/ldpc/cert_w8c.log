@@ -49,3 +49,6 @@
 {"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 78], "B": [0, 17, 38, 56], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 4448631779, "secs": 829.7, "none": false, "lighter": 20, "lighter_ok": true}]}
 {"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 5, 78], "B": [0, 17, 38, 56], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 4448631779, "secs": 829.7, "none": false, "lighter": 20, "lighter_ok": true}], "ub_final": 20, "record": false}
 06:01 starting n=168 cells [[168,22]], [[168,18]], [[168,12]], [[168,8]]
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 7, 14], "B": [0, 9, 23, 47], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 5289898747, "secs": 1152.7, "none": false, "lighter": 20, "lighter_ok": true}]}
+{"cell": [160, 2], "n": 160, "k": 2, "group": "Z16xZ5", "qs": [16, 5], "A": [0, 1, 7, 14], "B": [0, 9, 23, 47], "ub_start": 21, "T": 20, "steps": [{"engine": "C", "W": 20, "nodes": 5289898747, "secs": 1152.7, "none": false, "lighter": 20, "lighter_ok": true}], "ub_final": 20, "record": false}
+06:08 n=152..160 certification done

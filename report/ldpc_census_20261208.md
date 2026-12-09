@@ -101,10 +101,10 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 25 exact records in the board's w ≤ 8 cell, at n = 104–160 [M]** (§7). Weight 7 adds none (§5).
-   - All 25 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 33 codes.
-   - Best kd²/n among them: [[160,10,18]] at 20.3, then [[150,10,17]] at 19.3 and [[120,22,10]] at 18.3.
-   - Running: the [[158,2]] cell and exhaustive passes at n = 162–180 (§7).
+7. **Weight 8 adds 27 exact records in the board's w ≤ 8 cell, at n = 104–168 [M]** (§7). Weight 7 adds none (§5).
+   - All 27 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 35 codes.
+   - Best kd²/n among them: [[168,12,18]] at 23.1, then [[160,10,18]] at 20.3 and [[150,10,17]] at 19.3.
+   - Running: the [[168,8]] cell and exhaustive passes at n = 162–180 (§7).
 
 ## 1. Census numbers [M]
 
@@ -339,12 +339,29 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
 | [[160,10,18]] | Z₄ × Z₄ × Z₅: A = 1 + y + y²z + x²yz⁴, B = 1 + yz³ + x + x³yz | 20.3 | 16 (17 with our [[150,10,17]]) | [[168,10,18]] (w8) | 1.0e+08 / 1.0e+08 |
 | [[160,24,10]] | Z₈ × Z₂ × Z₅: A = 1 + z + x + xyz, B = 1 + z² + x³ + x³yz² | 15.0 | 9 | [[168,28,10]] (w8) | 5.7e+03 / 3.8e+03 |
 
-  - [[160,10,18]] has kd²/n = 20.3, the highest of any code we have certified.
+  - [[160,10,18]] (kd²/n 20.3) was our best until [[168,12,18]], below.
   - In the [[160,6]] cell the first code tried had d = 18, which only ties the board; the second reached 19.
   - [[152,4,20]] was certified after a container restart had stopped the first attempt (about 5 + 7 minutes on 4 cores).
-  - Still being certified:
-    - [[158,2,≤21]]: needs d = 21 to beat our [[144,2,20]]. Its bound hides [[160,2,≤21]], the fallback if it fails.
-- **Exhaustive passes, n = 162–170 and n = 172–180:** running.
+  - [[158,2,≤21]] fails: its three codes have d = 20, 20 and 19, none beating our [[144,2,20]]. The fallback
+    [[160,2,≤21]] fails too: its five codes have d = 19 or 20. All six Pareto cells of n = 152–160 are settled.
+- **Exhaustive pass, n = 162–170** (11 groups; 10 done, Z₂ × Z₄₁ still running):
+  - Pareto cells so far: [[162,2,≤21]], [[168,2,≤22]], [[168,4,≤21]], [[168,8,≤20]], [[168,12,≤18]], [[168,18,≤16]]
+    and [[168,22,≤12]].
+  - Z₂ × Z₄₁ can only give k ∈ {2, 4} or k ≥ 42 (the nontrivial 2-cyclotomic classes of Z₄₁ have size 20), so the
+    n = 168 cells with k ≥ 8 are final.
+  - **Two new records**, exact by both engines with an independently checked witness:
+
+| code | A, B | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
+|---|---|---|---|---|---|
+| [[168,12,18]] | Z₂ × Z₂ × Z₃ × Z₇: A = 1 + yu + xu³ + xyzu⁶, B = 1 + yu² + xu⁶ + xyz²u⁵ | 23.1 | 16 | [[180,12,18]] (w8) | 7.9e+07 / 7.8e+07 |
+| [[168,22,12]] | Z₂ × Z₂ × Z₃ × Z₇: A = 1 + zu + yu + xz, B = 1 + zu³ + yzu⁶ + xyu | 18.9 | 10 | [[178,24,13]] (w8) | 2.9e+04 / 2.8e+04 |
+
+  - [[168,12,18]] has kd²/n = 23.1, the highest of any code we have certified.
+  - Its bound held only on the second code tried; the first had d = 14, four below its census bound of 18.
+  - [[168,18,≤16]] fails: its one code at the bound has d = 14, which only ties the board.
+  - Census bounds at n ≈ 168 and k ≥ 12 can be off by up to 4, so cells need several codes tried.
+  - Still being certified: [[168,8,≤20]]. Not attempted yet: the k = 2 and k = 4 cells, which need d ≥ 21.
+- **Exhaustive pass, n = 172–180:** running.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
     random-search bounds are unreliable, and certification costs hours per code.
