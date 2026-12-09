@@ -101,10 +101,10 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 20 exact records in the board's w ≤ 8 cell, at n = 104–150 [M]** (§7). Weight 7 adds none (§5).
-   - All 20 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 28 codes.
-   - Best kd²/n among them: [[150,10,17]] at 19.3, then [[120,22,10]] at 18.3 and [[112,14,12]] at 18.0.
-   - Running: an exhaustive pass at n = 152–160 (§7).
+7. **Weight 8 adds 24 exact records in the board's w ≤ 8 cell, at n = 104–160 [M]** (§7). Weight 7 adds none (§5).
+   - All 24 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 32 codes.
+   - Best kd²/n among them: [[160,10,18]] at 20.3, then [[150,10,17]] at 19.3 and [[120,22,10]] at 18.3.
+   - Running: the [[152,4]] and [[158,2]] cells, and an exhaustive pass at n = 162–170 (§7).
 
 ## 1. Census numbers [M]
 
@@ -316,7 +316,7 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
 | [[148,4,19]] | Z₂ × Z₃₇: A = 1 + y + xy² + xy¹², B = 1 + y⁴ + xy¹⁰ + xy¹⁹ | 9.8 | 18 | [[160,4,19]] (w8) | 5.2e+08 / 5.5e+08 |
 | [[150,10,17]] | Z₃ × Z₂₅: A = 1 + y + y³ + xy¹³, B = 1 + y⁷ + xy²⁴ + x² | 19.3 | 16 | [[168,10,18]] (w8) | 3.1e+07 / 3.1e+07 |
 
-  - [[150,10,17]] has the highest kd²/n of any code we have certified, at either weight.
+  - [[150,10,17]] (kd²/n 19.3) was our best until [[160,10,18]], below.
   - In the [[148,4]] cell the first code tried had d = 18, which only ties the board; the second reached 19.
   - These dominate all three sampled n = 152 records, which have been removed from the bundle:
     - [[144,2,20]] dominates [[152,2,20]];
@@ -325,6 +325,25 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - In the [[144,2]] cell the first code had d = 18. The second held at W = 19 in both engines, about 10 minutes
     each on 4 cores. The fallback cells [[148,2,≤20]] and [[150,2,≤20]] are therefore dominated and were not run.
   - All five Pareto cells of n = 142–150 are settled.
+- **Exhaustive pass, n = 152–160** (10 groups, 40,298,333 codes, 6.9 CPU-hours):
+  - 39,144 survivors; 77 disconnected. Z₂ × Z₃ × Z₁₃ (n = 156) alone gives 28,637 survivors, but none of them reaches a
+    Pareto cell.
+  - Six Pareto cells: [[152,4,≤20]], [[154,8,≤18]], [[158,2,≤21]], [[160,6,≤19]], [[160,10,≤18]] and [[160,24,≤10]].
+  - **Four new records**, exact by both engines with an independently checked witness:
+
+| code | A, B | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
+|---|---|---|---|---|---|
+| [[154,8,18]] | Z₇ × Z₁₁: A = 1 + x + x²y + x⁴y⁶, B = 1 + xy³ + x²y⁷ + x⁴y⁴ | 16.8 | 17 | [[156,8,18]] (w8) | 1.2e+08 / 1.2e+08 |
+| [[160,6,19]] | Z₁₆ × Z₅: A = 1 + y + x + x⁵y², B = 1 + xy² + x⁷y² + x¹⁴y² | 13.5 | 18 | [[176,6,19]] (w8) | 3.7e+08 / 3.4e+08 |
+| [[160,10,18]] | Z₄ × Z₄ × Z₅: A = 1 + y + y²z + x²yz⁴, B = 1 + yz³ + x + x³yz | 20.3 | 16 (17 with our [[150,10,17]]) | [[168,10,18]] (w8) | 1.0e+08 / 1.0e+08 |
+| [[160,24,10]] | Z₈ × Z₂ × Z₅: A = 1 + z + x + xyz, B = 1 + z² + x³ + x³yz² | 15.0 | 9 | [[168,28,10]] (w8) | 5.7e+03 / 3.8e+03 |
+
+  - [[160,10,18]] has kd²/n = 20.3, the highest of any code we have certified.
+  - In the [[160,6]] cell the first code tried had d = 18, which only ties the board; the second reached 19.
+  - Still being certified:
+    - [[152,4,≤20]]: needs d = 20 to beat our [[148,4,19]];
+    - [[158,2,≤21]]: needs d = 21 to beat our [[144,2,20]]. Its bound hides [[160,2,≤21]], the fallback if it fails.
+- **Exhaustive pass, n = 162–170:** running.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
     random-search bounds are unreliable, and certification costs hours per code.
