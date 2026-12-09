@@ -438,7 +438,11 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - **[[184,6]] over Z₄ × Z₂₃ is a record with 21 ≤ d ≤ 22** (lower-bound mode, W = 20: C 3.4e+09, numba 3.5e+09
     nodes; checked witness of weight 22). An exact W = 21 run is queued; it enters the bundle once d is pinned and
     the last n = 182 group has finished.
-  - Being certified in lower-bound mode: [[188,4]], two refined codes.
+  - [[188,4]] over Z₂ × Z₄₇ (A = 1 + y + y² + y⁸, B = 1 + y⁴ + xy²² + xy³⁷) is exact at d = 22 by both engines
+    (W = 21: C 8.4e+09, numba 8.8e+09 nodes).
+    - It beats the board's [[188,4,21]].
+    - It is dominated by our [[176,4,22]], which was certified an hour earlier, so it is not added to the bundle.
+    - Its cell threshold had been set before that code existed.
   - Not attempted: every k = 2 cell.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
