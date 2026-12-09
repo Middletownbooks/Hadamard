@@ -101,8 +101,8 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 29 exact records in the board's w ≤ 8 cell, at n = 104–180 [M]** (§7). Weight 7 adds none (§5).
-   - All 29 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 37 codes.
+7. **Weight 8 adds 30 exact records in the board's w ≤ 8 cell, at n = 104–180 [M]** (§7). Weight 7 adds none (§5).
+   - All 30 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 38 codes.
    - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[160,10,18]] at 20.3.
    - Running: exhaustive passes at n = 162–180 (§7).
 
@@ -396,9 +396,36 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     - [[180,12,≤19]]: two codes, both d = 18;
     - [[180,10,≤20]]: five codes, all d = 18;
     - [[176,6,≤21]]: d = 20, which ties our [[168,8,20]].
-  - Z₂ × Z₄₃ adds [[172,4,≤21]] (140 codes; it needs d = 21 to beat the board and our [[152,4,20]]). It is being
-    certified, up to three codes.
-  - Not attempted: the k = 4 and k = 6 cells at n = 176–180 (W = 20–21) and every k = 2 cell.
+  - Census-ranked candidates fail:
+    - [[172,4,≤21]]: three codes, each d = 20;
+    - [[186,16,≤18]]: d = 17;
+    - [[184,6,≤22]]: three codes, each d = 20;
+    - [[188,4,≤23]]: d ≤ 20, then d ≤ 21.
+  - **Refinement step** (`refine_cells.py`):
+    - Every connected survivor of a k ≥ 4 cell is re-searched with 20,000 random information sets, stopping as soon
+      as a logical of weight ≤ T appears.
+    - Validation:
+      - it drops every code of the failed [[180,10]], [[180,12]], [[180,16]] and [[176,6]] cells;
+      - it drops the three [[184,6]] codes shown above to have d = 20;
+      - 200,000 rounds change none of the bounds it keeps.
+    - Codes left above the board:
+      - [[172,4]]: 16 codes, bound 21;
+      - [[176,4]]: 5 codes, bound 22;
+      - [[180,6]]: 1 code, bound 21;
+      - [[184,6]]: 96 codes, bound 22 for one and 21 for the rest;
+      - [[188,4]]: 362 codes, bound 22.
+  - **Lower-bound mode** (`cert_open.py`, cell flag "lb"):
+    - Both engines search at W = T only. If neither finds a logical of weight ≤ T, the code is a record with
+      T + 1 ≤ d ≤ (weight of a checked witness).
+    - Test on [[144,8,17]]: T = 16 gives d_lb = d_ub = 17; T = 17 finds the weight-17 logical.
+  - **New record from the refined candidates:** [[180,6,21]] over Z₂ × Z₉ × Z₅, exact by both engines with an
+    independently checked witness.
+    - A = 1 + y + y³z + xy⁷z⁴, B = 1 + y⁴ + xyz + xy⁶z³.
+    - W = 20 searches: C 3.5e+09 nodes (11 min), numba 3.7e+09 nodes (17 min).
+    - Board needs d > 20; nearest board code [[186,6,21]] (w8); kd²/n 14.7.
+  - Being certified in lower-bound mode: [[172,4]], [[184,6]], [[176,4]] and [[188,4]], two or three refined codes
+    each.
+  - Not attempted: every k = 2 cell.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
     random-search bounds are unreliable, and certification costs hours per code.
