@@ -4,6 +4,8 @@ Per cell (codes sorted by upper bound): take the best code; C engine at W = ub -
 witness is regenerated and checked independently), then the independent numba engine at the same W (4-way split).
 A lighter logical of weight w lowers ub to w (checked independently); if w <= T (the board threshold) the code is no
 record and the next code of the cell is tried; otherwise the search repeats at W = w - 1.
+A cell with "lb": true is run in lower-bound mode: both engines at W = T only; no logical of weight <= T proves the
+code a record with T + 1 <= d <= (weight of a checked witness), written as d_lb, d_ub.
 Usage: cert_open.py '<json list of cells: {"cell": [n,k], "T": T, "codes": [{qs, A, B, ub}, ...]}>' [max_codes_per_cell]
 Appends one line per code to logs/ldpc/cert_open.jsonl.
 """
@@ -46,6 +48,34 @@ if __name__ == '__main__':
                            qs=c['qs'], A=c['A'], B=c['B'], ub_start=c['ub'], T=T, steps=[])
                 ub = c['ub']
                 certified = False
+                if cell.get('lb'):
+                    # lower-bound mode: prove d > T (record) without pinning d exactly; d lies in [T+1, witness weight]
+                    res, nodes, secs = certify(P, c['qs'], c['A'], c['B'], T, bound=1)
+                    step = dict(engine='C', W=T, nodes=nodes, secs=round(secs, 1))
+                    if res is True:
+                        step['none'] = True
+                        rec['steps'].append(step)
+                        ok, nodes, secs = numba_check(c, T)
+                        rec['steps'].append(dict(engine='numba', W=T, none=ok, nodes=nodes, secs=secs))
+                        wd, wit = witness(G, c, ub)
+                        rec['witness_ok'] = wd is not None and is_x_logical(G, c['A'], c['B'], wit)
+                        rec['witness'] = wit
+                        rec['d_lb'], rec['d_ub'] = T + 1, (wd if rec['witness_ok'] else ub)
+                        if rec['d_lb'] == rec['d_ub'] and rec['witness_ok']:
+                            rec['d_exact'] = rec['d_ub']
+                        rec['ub_final'] = rec['d_ub']
+                        rec['record'] = bool(ok)
+                    else:
+                        w, supp = res
+                        step.update(none=False, lighter=w, lighter_ok=is_x_logical(G, c['A'], c['B'], supp))
+                        rec['steps'].append(step)
+                        rec['ub_final'] = w
+                        rec['record'] = False
+                    log.write(json.dumps(rec) + '\n'); log.flush()
+                    print(json.dumps({x: rec[x] for x in rec if x != 'witness'}), flush=True)
+                    if rec['record']:
+                        break
+                    continue
                 while ub > T:
                     res, nodes, secs = certify(P, c['qs'], c['A'], c['B'], ub - 1, bound=1)
                     step = dict(engine='C', W=ub - 1, nodes=nodes, secs=round(secs, 1))
