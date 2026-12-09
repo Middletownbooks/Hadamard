@@ -344,11 +344,11 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - [[152,4,20]] was certified after a container restart had stopped the first attempt (about 5 + 7 minutes on 4 cores).
   - [[158,2,≤21]] fails: its three codes have d = 20, 20 and 19, none beating our [[144,2,20]]. The fallback
     [[160,2,≤21]] fails too: its five codes have d = 19 or 20. All six Pareto cells of n = 152–160 are settled.
-- **Exhaustive pass, n = 162–170** (11 groups; 10 done, Z₂ × Z₄₁ still running):
-  - Pareto cells so far: [[162,2,≤21]], [[168,2,≤22]], [[168,4,≤21]], [[168,8,≤20]], [[168,12,≤18]], [[168,18,≤16]]
-    and [[168,22,≤12]].
+- **Exhaustive pass, n = 162–170** (10 groups, 41,642,031 codes, 10.8 CPU-hours; 6,809 survivors, 36 disconnected):
+  - Seven Pareto cells: [[162,2,≤21]], [[164,2,≤22]], [[168,4,≤21]], [[168,8,≤20]], [[168,12,≤18]], [[168,18,≤16]]
+    and [[168,22,≤12]]. Z₂ × Z₄₁ adds only k = 2 codes; its [[164,2,≤22]] hides [[168,2,≤22]].
   - Z₂ × Z₄₁ can only give k ∈ {2, 4} or k ≥ 42 (the nontrivial 2-cyclotomic classes of Z₄₁ have size 20), so the
-    n = 168 cells with k ≥ 8 are final.
+    n = 168 cells with k ≥ 8 were final before that group finished.
   - **Three new records**, exact by both engines with an independently checked witness:
 
 | code | A, B | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
@@ -362,7 +362,9 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - [[168,18,≤16]] fails: its one code at the bound has d = 14, which only ties the board.
   - Census bounds at n ≈ 168 and k ≥ 12 can be off by up to 4, so cells need several codes tried.
   - [[168,8,20]] beats the board by 2; its first and only candidate code held at W = 19 in both engines.
-  - Not attempted yet: the k = 2 and k = 4 cells, which need d ≥ 21.
+  - [[168,4,≤21]] fails: its one code has d = 20, which ties the board and our [[152,4,20]].
+  - Being certified: [[162,2,≤21]] (up to three codes; the first has d = 19), then [[164,2,≤22]] (three codes).
+    Either needs d ≥ 21 to beat our [[144,2,20]].
 - **Exhaustive pass, n = 172–180:** running.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
