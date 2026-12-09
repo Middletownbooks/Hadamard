@@ -374,7 +374,23 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - Earlier runs here were slower than they needed to be. Each background job sat in its own scheduler autogroup,
     so the census's `nice 10` did not apply against the certification jobs. Raising the census autogroups' nice
     value fixed this (/proc/PID/autogroup).
-- **Exhaustive pass, n = 172–180:** running.
+- **Exhaustive passes, n = 172–190** (running; from here on groups are split into 8 saved parts, `census8.py --nparts`):
+  - Complete so far:
+    - n = 178 (Z₈₉), n = 188 (Z₂ × Z₄₇) and n = 190 (Z₅ × Z₁₉): only k = 2 cells, bounded 1–2 above the board's
+      d = 21–22. They are not certified, for the reason given above.
+    - n = 180 (Z₂ × Z₃ × Z₃ × Z₅ and Z₂ × Z₉ × Z₅, 25.4M codes, 137,180 survivors).
+    - Z₈ × Z₁₁ at n = 176 (the other n = 176 groups are still running).
+  - **One new record:** [[180,14,18]] over Z₂ × Z₃ × Z₃ × Z₅, exact by both engines (C 5.8e+07, numba 6.0e+07 nodes)
+    with an independently checked witness.
+    - Board needs d > 17; kd²/n = 25.2, the highest of any code we have certified.
+    - Provisional until the remaining n = 172–176 groups finish, since one could dominate it. It is not yet in the
+      bundle.
+  - Failures, code by code:
+    - [[180,16,≤17]]: d = 16;
+    - [[180,12,≤19]]: two codes, both d = 18;
+    - [[180,10,≤20]]: five codes, all d = 18;
+    - [[176,6,≤21]]: d = 20, which ties our [[168,8,20]].
+  - Not attempted: the k = 4 and k = 6 cells at n = 176–180 (W = 20–21) and every k = 2 cell.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
     random-search bounds are unreliable, and certification costs hours per code.
