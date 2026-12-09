@@ -101,8 +101,8 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 30 exact records in the board's w ≤ 8 cell, at n = 104–180 [M]** (§7). Weight 7 adds none (§5).
-   - All 30 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 38 codes.
+7. **Weight 8 adds 31 exact records in the board's w ≤ 8 cell, at n = 104–180 [M]** (§7). Weight 7 adds none (§5).
+   - All 31 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 39 codes.
    - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[160,10,18]] at 20.3.
    - Running: exhaustive passes at n = 162–180 (§7).
 
@@ -423,8 +423,13 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     - A = 1 + y + y³z + xy⁷z⁴, B = 1 + y⁴ + xyz + xy⁶z³.
     - W = 20 searches: C 3.5e+09 nodes (11 min), numba 3.7e+09 nodes (17 min).
     - Board needs d > 20; nearest board code [[186,6,21]] (w8); kd²/n 14.7.
-  - Being certified in lower-bound mode: [[172,4]], [[184,6]], [[176,4]] and [[188,4]], two or three refined codes
-    each.
+  - **Second record from the refined candidates:** [[172,4,21]] over Z₂ × Z₄₃, exact by both engines with an
+    independently checked witness.
+    - A = 1 + y + y³ + y⁹, B = 1 + y⁵ + xy¹⁶ + xy³⁰.
+    - W = 20 searches: C 4.1e+09 nodes, numba 4.2e+09 nodes.
+    - Board needs d > 20; nearest board code [[176,4,21]] (w8); kd²/n 10.3.
+    - All three census-ranked [[172,4]] codes had d = 20.
+  - Being certified in lower-bound mode: [[184,6]], [[176,4]] and [[188,4]], two or three refined codes each.
   - Not attempted: every k = 2 cell.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
