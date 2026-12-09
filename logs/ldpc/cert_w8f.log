@@ -21,3 +21,4 @@
 {"cell": [180, 10], "n": 180, "k": 10, "group": "Z2xZ9xZ5", "qs": [2, 9, 5], "A": [0, 5, 11, 48], "B": [0, 7, 33, 51], "ub_start": 20, "T": 19, "steps": [{"engine": "C", "W": 19, "nodes": 906857157, "secs": 178.6, "none": false, "lighter": 18, "lighter_ok": true}], "ub_final": 18, "record": false}
 {"cell": [180, 10], "n": 180, "k": 10, "group": "Z2xZ9xZ5", "qs": [2, 9, 5], "A": [0, 5, 11, 63], "B": [0, 6, 23, 86], "ub_start": 20, "T": 19, "steps": [{"engine": "C", "W": 19, "nodes": 623084913, "secs": 129.4, "none": false, "lighter": 18, "lighter_ok": true}]}
 {"cell": [180, 10], "n": 180, "k": 10, "group": "Z2xZ9xZ5", "qs": [2, 9, 5], "A": [0, 5, 11, 63], "B": [0, 6, 23, 86], "ub_start": 20, "T": 19, "steps": [{"engine": "C", "W": 19, "nodes": 623084913, "secs": 129.4, "none": false, "lighter": 18, "lighter_ok": true}], "ub_final": 18, "record": false}
+17:01 starting [[172,4,<=21]] (T 20; up to 3 of 140 codes)
