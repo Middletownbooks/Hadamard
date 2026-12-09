@@ -363,8 +363,17 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   - Census bounds at n ≈ 168 and k ≥ 12 can be off by up to 4, so cells need several codes tried.
   - [[168,8,20]] beats the board by 2; its first and only candidate code held at W = 19 in both engines.
   - [[168,4,≤21]] fails: its one code has d = 20, which ties the board and our [[152,4,20]].
-  - Being certified: [[162,2,≤21]] (up to three codes; the first has d = 19), then [[164,2,≤22]] (three codes).
-    Either needs d ≥ 21 to beat our [[144,2,20]].
+  - The k = 2 cells fail. Each needed d ≥ 21 to beat our [[144,2,20]]:
+    - [[162,2,≤21]]: three codes, with d = 19, 20 and 18;
+    - [[164,2,≤22]]: three codes, each with d = 20.
+  - With [[164,2]] failed, [[168,2,≤22]] (board needs d > 21) becomes a Pareto cell; it is not attempted:
+    - every k = 2 bound at n ≥ 158 has been 1–3 too high (14 codes, none certified);
+    - a W = 21 search at n = 168 costs hours per code.
+  - Search cost at these sizes: a [[164,2]] code at W = 21 took about 1–2 hours on 4 cores to find its weight-20
+    logical.
+  - Earlier runs here were slower than they needed to be. Each background job sat in its own scheduler autogroup,
+    so the census's `nice 10` did not apply against the certification jobs. Raising the census autogroups' nice
+    value fixed this (/proc/PID/autogroup).
 - **Exhaustive pass, n = 172–180:** running.
 - **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
   - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
