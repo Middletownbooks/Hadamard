@@ -19,12 +19,36 @@ from certify_frontier import certify
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+CKPT = 'logs/ldpc/cert_parts.jsonl'      # finished split parts of both engines, reused after a container restart
+
+
 def numba_check(c, W, parts=4):
-    procs = [subprocess.Popen([sys.executable, os.path.join(HERE, 'dfs_numba.py'),
-                               json.dumps(dict(qs=c['qs'], A=c['A'], B=c['B'], W=W, sid=i, smod=parts, frac=1))],
-                              stdout=subprocess.PIPE, text=True) for i in range(parts)]
-    outs = [json.loads(p.communicate()[0]) for p in procs]
-    return all(o['no_logical_le_W'] for o in outs), sum(o['nodes'] for o in outs), max(o['secs'] for o in outs)
+    done = {}
+    if os.path.exists(CKPT):
+        for line in open(CKPT):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            done[r['key']] = r
+    keys = [json.dumps(['numba', c['qs'], c['A'], c['B'], W, i, parts]) for i in range(parts)]
+    todo = [i for i in range(parts) if keys[i] not in done]
+    procs = {i: subprocess.Popen([sys.executable, os.path.join(HERE, 'dfs_numba.py'),
+                                  json.dumps(dict(qs=c['qs'], A=c['A'], B=c['B'], W=W, sid=i, smod=parts, frac=1))],
+                                 stdout=subprocess.PIPE, text=True) for i in todo}
+    outs = {}
+    with open(CKPT, 'a') as f:
+        for i, p in procs.items():
+            o = json.loads(p.communicate()[0])
+            outs[i] = o
+            f.write(json.dumps(dict(key=keys[i], no_logical_le_W=o['no_logical_le_W'], nodes=o['nodes'],
+                                    secs=o['secs'])) + '\n')
+            f.flush()
+    for i in range(parts):
+        if i not in outs:
+            outs[i] = done[keys[i]]
+    vals = [outs[i] for i in range(parts)]
+    return all(o['no_logical_le_W'] for o in vals), sum(o['nodes'] for o in vals), max(o['secs'] for o in vals)
 
 
 def witness(G, c, ub):
@@ -50,7 +74,7 @@ if __name__ == '__main__':
                 certified = False
                 if cell.get('lb'):
                     # lower-bound mode: prove d > T (record) without pinning d exactly; d lies in [T+1, witness weight]
-                    res, nodes, secs = certify(P, c['qs'], c['A'], c['B'], T, bound=1)
+                    res, nodes, secs = certify(P, c['qs'], c['A'], c['B'], T, bound=1, ckpt=CKPT)
                     step = dict(engine='C', W=T, nodes=nodes, secs=round(secs, 1))
                     if res is True:
                         step['none'] = True
@@ -77,7 +101,7 @@ if __name__ == '__main__':
                         break
                     continue
                 while ub > T:
-                    res, nodes, secs = certify(P, c['qs'], c['A'], c['B'], ub - 1, bound=1)
+                    res, nodes, secs = certify(P, c['qs'], c['A'], c['B'], ub - 1, bound=1, ckpt=CKPT)
                     step = dict(engine='C', W=ub - 1, nodes=nodes, secs=round(secs, 1))
                     if res is True:
                         step['none'] = True

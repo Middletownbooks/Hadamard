@@ -5,3 +5,5 @@
 {"cell": [176, 4], "n": 176, "k": 4, "group": "Z4xZ2xZ11", "qs": [4, 2, 11], "A": [0, 1, 14, 26], "B": [0, 15, 38, 64], "ub_start": 22, "T": 21, "steps": [{"engine": "C", "W": 21, "nodes": 12422290335, "secs": 2402.4, "none": true}, {"engine": "numba", "W": 21, "none": true, "nodes": 12204309773, "secs": 3033.4}], "witness_ok": true, "d_lb": 22, "d_ub": 22, "d_exact": 22, "ub_final": 22, "record": true}
 {"cell": [188, 4], "n": 188, "k": 4, "group": "Z2xZ47", "qs": [2, 47], "A": [0, 1, 2, 8], "B": [0, 4, 69, 84], "ub_start": 22, "T": 21, "steps": [{"engine": "C", "W": 21, "nodes": 8445033673, "secs": 1440.4, "none": true}, {"engine": "numba", "W": 21, "none": true, "nodes": 8783372408, "secs": 2225.4}], "witness_ok": true, "d_lb": 22, "d_ub": 22, "d_exact": 22, "ub_final": 22, "record": true}
 23:34 pinning [[184,6]] Z4xZ23 exactly (W = 21; d in [21,22])
+23:47 container restart (23:47) lost the [[184,6]] pin run; restarting
+00:54 container restart (00:53) lost the [[184,6]] pin run; restarting with per-part checkpoints (logs/ldpc/cert_parts.jsonl)

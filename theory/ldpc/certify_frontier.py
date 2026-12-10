@@ -38,19 +38,55 @@ def _cert_part(args):
     return rv, w, nodes, supp.tolist()
 
 
-def certify(pool, qs, A, B, W, smod=48, sdepth=3, nlim=10**14, bound=0):
-    """True if no X-logical of weight <= W (complete), else (w, support) of a lighter logical; nodes; seconds"""
+def _ckpt_key(qs, A, B, W, anchor, left, sdepth, i, smod, bound):
+    return json.dumps(['C', list(qs), list(A), list(B), W, anchor, left, sdepth, i, smod, bound])
+
+
+def _ckpt_load(ckpt):
+    done = {}
+    if ckpt and os.path.exists(ckpt):
+        for line in open(ckpt):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue                     # a line cut short by a container restart
+            done[r['key']] = r
+    return done
+
+
+def certify(pool, qs, A, B, W, smod=48, sdepth=3, nlim=10**14, bound=0, ckpt=None):
+    """True if no X-logical of weight <= W (complete), else (w, support) of a lighter logical; nodes; seconds.
+    With ckpt (a jsonl path), each finished split part is recorded there and reused on a rerun, so a container restart
+    loses at most the parts in progress."""
     G = grp(qs)
     m = G.m
     t = time.time()
     tot = 0
+    done = _ckpt_load(ckpt)
+    out = open(ckpt, 'a') if ckpt else None
     for anchor, left in ((0, False), (m, True)):
-        jobs = [(qs, A, B, W, anchor, left, sdepth, i, smod, nlim, bound) for i in range(smod)]
         found = None
-        for rv, w, nodes, supp in pool.imap_unordered(_cert_part, jobs):
+        jobs = []
+        for i in range(smod):
+            key = _ckpt_key(qs, A, B, W, anchor, left, sdepth, i, smod, bound)
+            if key in done:
+                r = done[key]
+                tot += r['nodes']
+                if r['rv'] == 1 and found is None:
+                    found = (r['w'], r['supp'])
+            else:
+                jobs.append((qs, A, B, W, anchor, left, sdepth, i, smod, nlim, bound))
+        if found:
+            return found, tot, time.time() - t
+        for (rv, w, nodes, supp), job in zip(pool.imap(_cert_part, jobs), jobs):
             tot += nodes
             if rv == -1:
                 raise RuntimeError('aborted')
+            if out:
+                key = _ckpt_key(qs, A, B, W, anchor, left, sdepth, job[7], smod, bound)
+                out.write(json.dumps(dict(key=key, rv=int(rv), w=int(w), nodes=int(nodes),
+                                          supp=[int(x) for x in supp] if rv == 1 else None)) + '\n')
+                out.flush()
             if rv == 1 and found is None:
                 found = (w, supp)
         if found:
