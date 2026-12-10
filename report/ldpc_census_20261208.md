@@ -388,6 +388,10 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     checked witness. A = 1 + y + y³z + xy³z⁴, B = 1 + y²z³ + xy³z³ + x²y²z⁵.
     - Board needs d > 21; nearest board code [[224,14,22]] (w8); kd²/n 23.0.
     - Provisional: groups at n ≤ 210 are still running, and one could dominate it.
+  - [[210,8]] over Z₃ × Z₅ × Z₇ (A = [0,1,10,55], B = [0,2,74,85] as group indices) is exact at d = 22 by both engines
+    (7.2e+09 / 7.1e+09 nodes).
+    - It beats the board's d = 21, but our own [[210,10,22]] dominates it, so it is not bundled.
+    - The cell had been queued before that record existed.
   - Complete so far:
     - n = 178 (Z₈₉), n = 188 (Z₂ × Z₄₇) and n = 190 (Z₅ × Z₁₉): only k = 2 cells, bounded 1–2 above the board's
       d = 21–22. They are not certified, for the reason given above.
