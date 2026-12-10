@@ -1,0 +1,45 @@
+# Final refinement sweep, 2026-12-10 (refine_cells.py, 20000 rounds, thresholds raised to every bundled code)
+## refine_z357_p67
+{"codes": 408, "cells": [[210, 6], [210, 8], [210, 10], [210, 12]]}
+(210, 6) T 23 no code survives refinement
+(210, 8) T 22 no code survives refinement
+(210, 10) T 22 no code survives refinement
+(210, 12) T 21 no code survives refinement
+## refine_z357_p45
+{"codes": 403, "cells": [[210, 6], [210, 8], [210, 10], [210, 12], [210, 16]]}
+(210, 6) T 23 no code survives refinement
+(210, 8) T 22 no code survives refinement
+(210, 10) T 22 no code survives refinement
+(210, 12) T 21 no code survives refinement
+(210, 16) T 19 no code survives refinement
+## refine_final_200
+{"codes": 2077, "cells": [[200, 4], [200, 6], [200, 8]]}
+(200, 4) T 23 no code survives refinement
+(200, 6) T 22 no code survives refinement
+(200, 8) T 21 no code survives refinement
+
+real	0m16.849s
+user	0m27.682s
+sys	0m0.142s
+## refine_final_210
+{"codes": 1594, "cells": [[210, 6], [210, 8], [210, 10], [210, 12], [210, 14], [210, 16]]}
+(210, 6) T 23 no code survives refinement
+(210, 8) T 22 no code survives refinement
+(210, 10) T 22 no code survives refinement
+(210, 12) T 21 no code survives refinement
+(210, 14) T 20 no code survives refinement
+(210, 16) T 19 no code survives refinement
+
+real	0m13.396s
+user	0m22.248s
+sys	0m0.139s
+## refine_n168_188 (remaining k >= 4 survivors above threshold at n < 200)
+{"codes": 27, "cells": [[168, 4], [168, 18], [176, 6], [180, 10], [180, 12], [180, 16], [186, 16], [188, 4]]}
+(168, 4) T 20 no code survives refinement
+(168, 18) T 14 no code survives refinement
+(176, 6) T 20 no code survives refinement
+(180, 10) T 19 no code survives refinement
+(180, 12) T 18 no code survives refinement
+(180, 16) T 16 no code survives refinement
+(186, 16) T 17 no code survives refinement
+(188, 4) T 22 no code survives refinement

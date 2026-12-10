@@ -101,11 +101,15 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 35 exact records in the board's w ≤ 8 cell, at n = 104–210 [M]** (§7). Weight 7 adds none (§5).
-   - All 35 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 43 codes.
-     [[210,10,22]] and [[210,6,23]] are provisional until the n ≤ 210 census finishes.
-   - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[160,10,18]] at 20.3.
-   - Running: exhaustive passes at n = 162–180 (§7).
+7. **Weight 8 adds 37 exact records in the board's w ≤ 8 cell, at n = 104–210 [M]** (§7). Weight 7 adds none (§5).
+   - All 37 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 45 bundled codes.
+   - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[210,10,22]] at 23.0.
+   - Largest distances: [[210,6,23]] and [[200,4,23]]. At high rate, [[210,74,3]].
+   - The census is exhaustive for every abelian group at n = 102–190, and at n = 192–210 for Z₄ × Z₂₅ and
+     Z₃ × Z₅ × Z₇ only; it stopped there at the user's request. The four records at n ≥ 192 beat every board entry.
+     They are provisional only because a code of ours over another group at n ≤ 210 could still dominate them.
+   - Every k ≥ 4 candidate the census left above threshold has been certified or refined away. The k = 2 cells from
+     n = 158 on are not done.
 
 ## 1. Census numbers [M]
 
@@ -214,7 +218,7 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
   d = 28–30. The published tools (QEDist, Cheng–Guo–Pan) are reported to be much faster; no other GitHub repository
   was read from this session.
 - **Extend the census** as the scope's gate allows:
-  - weight 7–8 (3+4 and 4+4 supports; at 4+4 the trivial character always gives k ≥ 2);
+  - weight 7–8 (3+4 and 4+4 supports; at 4+4 the trivial character always gives k ≥ 2). Done since: §5 and §7;
   - |G| up to 500;
   - small non-abelian groups.
 
@@ -260,235 +264,153 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
 
 ## 7. Weight 8 (4 + 4 supports), board cell w ≤ 8 [M]
 
-- **Census** (`census8.py`):
-  - Every 4 + 4 code has k ≥ 2, because both supports vanish on the trivial character. So there is no k-filter, and
-    2-groups are included.
-  - A runs over affine classes of 4-sets; B over translation classes, with the swap reduction.
-  - Each code gets an early-stopping random search against the board's w ≤ 8 thresholds.
-- **Positive control:** the census contains a [[64,18,8]] code over Z₄ × Z₄ × Z₂ (kd²/n 18.0), the known best
-  two-block code at small n.
-- **Exhaustive pass, n = 102–120** (16 groups, 12,802,435 codes):
-  - 1,618 survivors; 85 disconnected and set aside.
-  - All 1,533 connected survivors held through 33,000 more rounds (`w_filter.py`).
-  - They reduce to 10 Pareto cells. The top code of each was certified exact by both engines (fractional bound) with
-    an independently checked witness. **All ten are board records**:
+### 7.1 Result
 
-| code | group | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
+- **37 exact records** in the board's "unrestricted · w ≤ 8" cell, at n = 104–210. Each is a connected two-block
+  code over an abelian group. None is on the board or dominated by a board code with w ≤ 8. None is dominated by
+  another code of ours.
+- Every distance is exact:
+  - two independent exhaustive searches (C and numba) found no logical of weight d − 1 or less;
+  - a weight-d logical was regenerated and checked by `xcheck.py`.
+  - The exception is [[210,74,3]]: its k exceeds what the numba search supports (k ≤ 62). Its second check is a
+    brute-force pass over all 1- and 2-subsets of the 210 qubits: none lies in ker H_Z, so no logical has weight ≤ 2.
+- All 37 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` checks every bundled code with numpy
+  alone.
+- Best rate–distance trade-off:
+  - [[180,14,18]], kd²/n 25.2;
+  - [[168,12,18]], 23.1;
+  - [[210,10,22]], 23.0;
+  - [[160,10,18]], 20.3.
+- Largest distances: [[210,6,23]] and [[200,4,23]].
+- At high rate, [[210,74,3]] (A = (1 + x)(1 + y), B = (1 + x)(1 + yz) over Z₃ × Z₅ × Z₇): no board code with
+  w ≤ 8, n ≤ 210 and k ≥ 74 has d > 2. The nearest board code is [[216,76,3]].
+- **Provisional:** the four records at n ≥ 192 ([[200,4,23]], [[210,6,23]], [[210,10,22]], [[210,74,3]]). Each beats
+  every board entry, so its record status against the board is final. But the census covered only 2 of the 23 abelian
+  groups at n = 192–210 (§7.2), so a code of ours over another group could still dominate one of them.
+- The weight-6 codes of §1 stay records in the w ≤ 6 cell. In the w ≤ 8 cell, four of them ([[168,4,18]],
+  [[216,8,18]], [[234,4,22]], [[336,14,18]]) are dominated by the weight-8 codes below.
+
+| code | group | A, B | kd²/n | board needs d > | nearest board code (w ≤ 8) | final search nodes C / numba |
+|---|---|---|---|---|---|---|
+| [[104,2,16]] | Z₂ × Z₂ × Z₁₃ | A = 1 + z + z² + yz⁴, B = 1 + z³ + yz⁹ + xz² | 4.9 | 15 | [[112,2,16]] | 2.0e+7 / 2.0e+7 |
+| [[112,4,16]] | Z₈ × Z₇ | A = 1 + y + x + x³, B = 1 + x + x³y⁴ + x⁴y³ | 9.1 | 15 | [[120,4,16]] | 1.5e+7 / 1.6e+7 |
+| [[112,14,12]] | Z₄ × Z₂ × Z₇ | A = 1 + z + yz² + xz⁴, B = 1 + z + xz⁶ + x³yz³ | 18.0 | 10 | [[120,18,12]] | 8.8e+4 / 8.9e+4 |
+| [[112,18,10]] | Z₄ × Z₂ × Z₇ | A = 1 + yz + xz² + xyz⁴, B = 1 + yz³ + xyz⁵ + x³yz⁴ | 16.1 | 9 | [[120,18,12]] | 8.6e+3 / 6.5e+3 |
+| [[112,42,4]] | Z₄ × Z₂ × Z₇ | A = 1 + z + y + x²z, B = 1 + y + xz + x³z | 6.0 | 2 | [[128,66,4]] | 5.8e+2 / 4.8e+1 |
+| [[114,6,15]] | Z₃ × Z₁₉ | A = 1 + y + x + xy⁷, B = 1 + y³ + x²y² + x²y¹⁴ | 11.8 | 14 | [[120,6,15]] | 6.0e+6 / 5.9e+6 |
+| [[116,2,17]] | Z₂ × Z₂₉ | A = 1 + y + y⁴ + y¹³, B = 1 + y + y²² + xy²⁰ | 5.0 | 16 | [[118,2,17]] | 7.9e+7 / 7.7e+7 |
+| [[120,6,16]] | Z₂ × Z₂ × Z₃ × Z₅ | A = 1 + z + yu + xzu², B = 1 + zu + yu² + xyzu³ | 12.8 | 15 | [[128,6,16]] | 1.8e+7 / 1.8e+7 |
+| [[120,8,15]] | Z₄ × Z₃ × Z₅ | A = 1 + y + xz + xyz², B = 1 + yz⁴ + xyz⁴ + x³z | 15.0 | 14 | [[132,8,16]] | 5.3e+6 / 5.3e+6 |
+| [[120,22,10]] | Z₂ × Z₂ × Z₃ × Z₅ | A = 1 + yu + xz + xyz²u², B = 1 + yz + xu⁴ + xyz²u³ | 18.3 | 9 | [[128,22,10]] | 7.2e+3 / 5.4e+3 |
+| [[124,2,18]] | Z₂ × Z₃₁ | A = 1 + y + y² + xy⁹, B = 1 + y⁸ + y²² + xy² | 5.2 | 17 | [[134,2,18]] | 2.4e+8 / 2.3e+8 |
+| [[128,4,17]] | Z₆₄ | A = 1 + x + x² + x⁷, B = 1 + x⁹ + x¹⁹ + x⁴⁴ | 9.0 | 16 | [[132,4,17]] | 4.9e+7 / 4.9e+7 |
+| [[128,8,16]] | Z₃₂ × Z₂ | A = 1 + y + x + x¹⁹y, B = 1 + x⁴y + x¹¹ + x¹⁷y | 16.0 | 14 | [[132,8,16]] | 1.3e+7 / 1.3e+7 |
+| [[136,6,17]] | Z₄ × Z₁₇ | A = 1 + y + y³ + y¹¹, B = 1 + xy + x²y¹⁴ + x³y⁹ | 12.8 | 16 | [[144,6,17]] | 4.9e+7 / 4.8e+7 |
+| [[138,2,19]] | Z₃ × Z₂₃ | A = 1 + y + y³ + xy³, B = 1 + y¹¹ + xy⁶ + x²y¹⁵ | 5.2 | 18 | [[148,2,19]] | 6.7e+8 / 7.2e+8 |
+| [[144,2,20]] | Z₈ × Z₉ | A = 1 + y + x + x⁶y³, B = 1 + xy + x²y⁸ + x⁴y³ | 5.6 | 18 | [[160,4,20]] | 2.4e+9 / 2.5e+9 |
+| [[144,6,18]] | Z₄ × Z₂ × Z₃ × Z₃ | A = 1 + u + x + xyz, B = 1 + xz + x²yz²u + x³yzu² | 13.5 | 17 | [[156,8,18]] | 1.7e+8 / 1.7e+8 |
+| [[144,8,17]] | Z₄ × Z₂ × Z₉ | A = 1 + yz + x + x³z⁶, B = 1 + xz² + x²yz⁴ + x³yz⁸ | 16.1 | 16 | [[154,8,17]] | 3.5e+7 / 3.8e+7 |
+| [[148,4,19]] | Z₂ × Z₃₇ | A = 1 + y + xy² + xy¹², B = 1 + y⁴ + xy¹⁰ + xy¹⁹ | 9.8 | 18 | [[160,4,20]] | 5.2e+8 / 5.5e+8 |
+| [[150,10,17]] | Z₃ × Z₂₅ | A = 1 + y + y³ + xy¹³, B = 1 + y⁷ + xy²⁴ + x² | 19.3 | 16 | [[168,10,18]] | 3.1e+7 / 3.1e+7 |
+| [[152,4,20]] | Z₄ × Z₁₉ | A = 1 + y + x + x³y¹⁷, B = 1 + y³ + xy¹⁵ + x³y⁵ | 10.5 | 18 | [[160,4,20]] | 1.8e+9 / 1.8e+9 |
+| [[154,8,18]] | Z₇ × Z₁₁ | A = 1 + x + x²y + x⁴y⁶, B = 1 + xy³ + x²y⁷ + x⁴y⁴ | 16.8 | 17 | [[156,8,18]] | 1.2e+8 / 1.2e+8 |
+| [[160,6,19]] | Z₁₆ × Z₅ | A = 1 + y + x + x⁵y², B = 1 + xy² + x⁷y² + x¹⁴y² | 13.5 | 18 | [[176,6,19]] | 3.7e+8 / 3.4e+8 |
+| [[160,10,18]] | Z₄ × Z₄ × Z₅ | A = 1 + y + y²z + x²yz⁴, B = 1 + yz³ + x + x³yz | 20.3 | 16 | [[168,10,18]] | 1.0e+8 / 1.0e+8 |
+| [[160,24,10]] | Z₈ × Z₂ × Z₅ | A = 1 + z + x + xyz, B = 1 + z² + x³ + x³yz² | 15.0 | 9 | [[168,28,10]] | 5.7e+3 / 3.8e+3 |
+| [[168,8,20]] | Z₄ × Z₃ × Z₇ | A = 1 + z + xyz⁴ + x²yz², B = 1 + yz³ + x²z⁶ + x³z | 19.0 | 18 | [[186,10,20]] | 1.2e+9 / 1.2e+9 |
+| [[168,12,18]] | Z₂ × Z₂ × Z₃ × Z₇ | A = 1 + yu + xu³ + xyzu⁶, B = 1 + yu² + xu⁶ + xyz²u⁵ | 23.1 | 16 | [[180,12,18]] | 7.9e+7 / 7.8e+7 |
+| [[168,22,12]] | Z₂ × Z₂ × Z₃ × Z₇ | A = 1 + zu + yu + xz, B = 1 + zu³ + yzu⁶ + xyu | 18.9 | 10 | [[178,24,13]] | 2.9e+4 / 2.8e+4 |
+| [[172,4,21]] | Z₂ × Z₄₃ | A = 1 + y + y³ + y⁹, B = 1 + y⁵ + xy¹⁶ + xy³⁰ | 10.3 | 20 | [[176,4,21]] | 4.1e+9 / 4.2e+9 |
+| [[176,4,22]] | Z₄ × Z₂ × Z₁₁ | A = 1 + z + yz³ + xz⁴, B = 1 + yz⁴ + xyz⁵ + x²yz⁹ | 11.0 | 21 | [[192,4,22]] | 1.2e+10 / 1.2e+10 |
+| [[180,6,21]] | Z₂ × Z₉ × Z₅ | A = 1 + y + y³z + xy⁷z⁴, B = 1 + y⁴ + xyz + xy⁶z³ | 14.7 | 20 | [[186,6,21]] | 3.5e+9 / 3.7e+9 |
+| [[180,14,18]] | Z₂ × Z₃ × Z₃ × Z₅ | A = 1 + z + yu + xyu⁴, B = 1 + zu + y²u⁴ + xy²z²u⁴ | 25.2 | 17 | [[186,14,18]] | 5.8e+7 / 6.0e+7 |
+| [[184,6,22]] | Z₄ × Z₂₃ | A = 1 + xy + x²y⁵ + x³y⁸, B = 1 + xy⁵ + x²y²¹ + x³y⁴ | 15.8 | 20 | [[208,6,22]] | 1.4e+10 / 1.4e+10 |
+| [[200,4,23]] (provisional) | Z₄ × Z₂₅ | A = 1 + y + y³ + x²y⁹, B = 1 + xy² + x²y¹² + x³y²² | 10.6 | 22 | [[208,4,23]] | 2.4e+10 / 2.4e+10 |
+| [[210,6,23]] (provisional) | Z₃ × Z₅ × Z₇ | A = 1 + z + xz⁴ + xyz³, B = 1 + y²z + x²y + x²y⁴z² | 15.1 | 22 | [[216,6,23]] | 2.7e+10 / 2.7e+10 |
+| [[210,10,22]] (provisional) | Z₃ × Z₅ × Z₇ | A = 1 + y + y³z + xy³z⁴, B = 1 + y²z³ + xy³z³ + x²y²z⁵ | 23.0 | 21 | [[224,14,22]] | 7.2e+9 / 7.3e+9 |
+| [[210,74,3]] (provisional) | Z₃ × Z₅ × Z₇ | A = 1 + y + x + xy, B = 1 + yz + x + xyz | 3.2 | 2 | [[216,76,3]] | 96 / brute force (k > 62) |
+
+Codes certified exact but not bundled, because a later code of ours dominates them:
+- [[126,6,16]] and [[126,8,15]], by [[120,6,16]] and [[120,8,15]];
+- [[152,2,20]], [[152,4,19]] and [[152,6,18]] (sampled pass), by [[144,2,20]], [[148,4,19]] and [[144,6,18]];
+- [[188,4,22]], by [[176,4,22]];
+- [[210,8,22]], by [[210,10,22]].
+
+The last two were queued before the code that dominates them was certified.
+
+### 7.2 Coverage
+
+| n | groups searched | codes (A, B pairs) | survivors | worker-hours | status |
 |---|---|---|---|---|---|
-| [[104,2,16]] | Z2 × Z2 × Z13 | 4.9 | 15 | [[112,2,16]] (w8) | 2.0e+07 / 2.0e+07 |
-| [[112,4,16]] | Z8 × Z7 | 9.1 | 15 | [[120,4,16]] (w8) | 1.5e+07 / 1.6e+07 |
-| [[112,14,12]] | Z4 × Z2 × Z7 | 18.0 | 10 | [[120,18,12]] (w8) | 8.8e+04 / 8.9e+04 |
-| [[112,18,10]] | Z4 × Z2 × Z7 | 16.1 | 9 | [[120,18,12]] (w8) | 8.6e+03 / 6.5e+03 |
-| [[112,42,4]] | Z4 × Z2 × Z7 | 6.0 | 2 | [[128,66,4]] (w8) | 5.8e+02 / 4.8e+01 |
-| [[114,6,15]] | Z3 × Z19 | 11.8 | 14 | [[120,6,15]] (w8) | 6.0e+06 / 5.9e+06 |
-| [[116,2,17]] | Z2 × Z29 | 5.0 | 16 | [[118,2,17]] (w8) | 7.9e+07 / 7.7e+07 |
-| [[120,6,16]] | Z2 × Z2 × Z3 × Z5 | 12.8 | 15 | [[128,6,16]] (w8) | 1.8e+07 / 1.8e+07 |
-| [[120,8,15]] | Z4 × Z3 × Z5 | 15.0 | 14 | [[132,8,16]] (w8) | 5.3e+06 / 5.3e+06 |
-| [[120,22,10]] | Z2 × Z2 × Z3 × Z5 | 18.3 | 9 | [[128,22,10]] (w8) | 7.2e+03 / 5.4e+03 |
+| 102–120 | 16 / 16 | 12,802,435 | 1,618 | 0.8 | exhaustive |
+| 122–140 | 22 / 22 | 25,284,099 | 13,754 | 2.3 | exhaustive |
+| 142–150 | 11 / 11 | 25,491,817 | 11,322 | 2.9 | exhaustive |
+| 152–160 | 10 / 10 | 40,298,333 | 39,144 | 6.9 | exhaustive |
+| 162–170 | 10 / 10 | 41,642,031 | 6,809 | 10.8 | exhaustive |
+| 172–180 | 8 / 8 | 65,437,568 | 197,163 | 25.4 | exhaustive |
+| 182–190 | 6 / 6 | 54,101,145 | 189,969 | 34.5 | exhaustive |
+| 192–210 | 2 / 23 | 49,243,574 | 830,922 | 62.4 | Z₄ × Z₂₅ and Z₃ × Z₅ × Z₇ only, both complete; stopped there at the user's request |
 
-- **Highlights:**
-  - [[112,14,12]] reaches kd²/n = 18.0, the value of the [[64,18,8]], at n = 112.
-  - [[112,18,10]] (16.1) and [[120,22,10]] (18.3) are close.
-- **Context:** Bicycle Race exhausted weight 8 only to n ≤ 100, and these sit just above that.
-- **Exhaustive pass, n = 122–140** (22 groups, 25,284,099 codes):
-  - 13,754 survivors; 448 disconnected.
-  - The 7 Pareto cells were certified directly, with both engines, without the long refinement.
-  - All seven beat the board, but two are dominated by our own n ≤ 120 codes: [[126,6,16]] by [[120,6,16]] and
-    [[126,8,15]] by [[120,8,15]].
-  - **Five new records:** [[124,2,18]] (Z₂ × Z₃₁), [[128,4,17]] (Z₆₄), [[128,8,16]] (Z₃₂ × Z₂), [[136,6,17]]
-    (Z₄ × Z₁₇) and [[138,2,19]] (Z₃ × Z₂₃).
-  - Caveat: Pareto cells were chosen on census bounds, and only the top 3 codes of each were tried. All seven
-    certified at their bounds, so nothing they could have hidden was missed.
-- **Exhaustive pass, n = 142–150** (11 groups, 25,491,817 codes):
-  - 11,322 survivors; 18 disconnected.
-  - `pareto_cells.py` builds the cells: connected survivors, best bound per (n, k), and removal of cells dominated
-    by another cell's bound or by our own exact codes. It reproduces the n = 122–140 cells exactly.
-  - It also raises each cell's threshold to our own best exact code with n′ ≤ n and k′ ≥ k, since a code at or below
-    that level would be dominated by one of ours.
-  - Z₇₁ contributes only [[142,2,≤19]] codes, which our [[138,2,19]] dominates.
-  - Five Pareto cells: [[144,2,≤20]], [[144,6,≤18]], [[144,8,≤17]], [[148,4,≤19]] and [[150,10,≤17]].
-  - **Five new records**, exact by both engines with an independently checked witness:
+Worker-hours add up each census worker's wall-clock time. They include time the census ceded to certification jobs
+running at higher priority: a Z₃ × Z₅ × Z₇ part took 2.2–2.5 h on a free core but 9.3 h while sharing.
 
-| code | A, B | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
-|---|---|---|---|---|---|
-| [[144,2,20]] | Z₈ × Z₉: A = 1 + y + x + x⁶y³, B = 1 + xy + x²y⁸ + x⁴y³ | 5.6 | 18 (19 with our [[138,2,19]]) | [[160,4,20]] (w8) | 2.4e+09 / 2.5e+09 |
-| [[144,6,18]] | Z₄ × Z₂ × Z₃ × Z₃: A = 1 + u + x + xyz, B = 1 + xz + x²yz²u + x³yzu² | 13.5 | 17 | [[156,8,18]] (w8) | 1.7e+08 / 1.7e+08 |
-| [[144,8,17]] | Z₄ × Z₂ × Z₉: A = 1 + yz + x + x³z⁶, B = 1 + xz² + x²yz⁴ + x³yz⁸ | 16.1 | 16 | [[154,8,17]] (w8) | 3.5e+07 / 3.8e+07 |
-| [[148,4,19]] | Z₂ × Z₃₇: A = 1 + y + xy² + xy¹², B = 1 + y⁴ + xy¹⁰ + xy¹⁹ | 9.8 | 18 | [[160,4,19]] (w8) | 5.2e+08 / 5.5e+08 |
-| [[150,10,17]] | Z₃ × Z₂₅: A = 1 + y + y³ + xy¹³, B = 1 + y⁷ + xy²⁴ + x² | 19.3 | 16 | [[168,10,18]] (w8) | 3.1e+07 / 3.1e+07 |
+Earlier, a sampled pass took 24 groups at n = 122–240 for 15 minutes each (`census_w8_sample.jsonl`). The exhaustive
+passes have superseded it.
 
-  - [[150,10,17]] (kd²/n 19.3) was our best until [[160,10,18]], below.
-  - In the [[148,4]] cell the first code tried had d = 18, which only ties the board; the second reached 19.
-  - These dominate all three sampled n = 152 records, which have been removed from the bundle:
-    - [[144,2,20]] dominates [[152,2,20]];
-    - [[148,4,19]] dominates [[152,4,19]];
-    - [[144,6,18]] dominates [[152,6,18]].
-  - In the [[144,2]] cell the first code had d = 18. The second held at W = 19 in both engines, about 10 minutes
-    each on 4 cores. The fallback cells [[148,2,≤20]] and [[150,2,≤20]] are therefore dominated and were not run.
-  - All five Pareto cells of n = 142–150 are settled.
-- **Exhaustive pass, n = 152–160** (10 groups, 40,298,333 codes, 6.9 CPU-hours):
-  - 39,144 survivors; 77 disconnected. Z₂ × Z₃ × Z₁₃ (n = 156) alone gives 28,637 survivors, but none of them reaches a
-    Pareto cell.
-  - Six Pareto cells: [[152,4,≤20]], [[154,8,≤18]], [[158,2,≤21]], [[160,6,≤19]], [[160,10,≤18]] and [[160,24,≤10]].
-  - **Five new records**, exact by both engines with an independently checked witness:
+### 7.3 Pipeline
 
-| code | A, B | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
-|---|---|---|---|---|---|
-| [[152,4,20]] | Z₄ × Z₁₉: A = 1 + y + x + x³y¹⁷, B = 1 + y³ + xy¹⁵ + x³y⁵ | 10.5 | 18 (19 with our [[148,4,19]]) | [[160,4,20]] (w8) | 1.8e+09 / 1.8e+09 |
-| [[154,8,18]] | Z₇ × Z₁₁: A = 1 + x + x²y + x⁴y⁶, B = 1 + xy³ + x²y⁷ + x⁴y⁴ | 16.8 | 17 | [[156,8,18]] (w8) | 1.2e+08 / 1.2e+08 |
-| [[160,6,19]] | Z₁₆ × Z₅: A = 1 + y + x + x⁵y², B = 1 + xy² + x⁷y² + x¹⁴y² | 13.5 | 18 | [[176,6,19]] (w8) | 3.7e+08 / 3.4e+08 |
-| [[160,10,18]] | Z₄ × Z₄ × Z₅: A = 1 + y + y²z + x²yz⁴, B = 1 + yz³ + x + x³yz | 20.3 | 16 (17 with our [[150,10,17]]) | [[168,10,18]] (w8) | 1.0e+08 / 1.0e+08 |
-| [[160,24,10]] | Z₈ × Z₂ × Z₅: A = 1 + z + x + xyz, B = 1 + z² + x³ + x³yz² | 15.0 | 9 | [[168,28,10]] (w8) | 5.7e+03 / 3.8e+03 |
+1. **Census** (`census8.py`):
+   - A runs over affine classes of 4-sets and B over translation classes, with the swap reduction.
+   - Every 4 + 4 code has k ≥ 2, since both supports vanish on the trivial character, so there is no k-filter.
+   - Each code gets a 300-round random information-set search that stops at the board threshold T(n, k).
+   - From n = 182 on, each group is split into 8 parts saved separately (`--nparts`), so a container restart loses
+     only the parts in progress.
+2. **Cells** (`pareto_cells.py`):
+   - connected survivors only, with the best bound per (n, k);
+   - cells are dropped if dominated by another cell's bound or by one of our exact codes;
+   - each cell's threshold is raised to our own best exact code with n′ ≤ n and k′ ≥ k.
+3. **Refinement** (`refine_cells.py`, from n = 172 on):
+   - Every survivor of a k ≥ 4 cell is re-searched with 20,000 rounds, stopping at the first logical of weight ≤ T.
+   - Validation:
+     - it drops every code of the cells that later failed certification ([[180,10]], [[180,12]], [[180,16]],
+       [[176,6]]), and the three [[184,6]] codes shown to have d = 20;
+     - 200,000 rounds changed none of the bounds it kept.
+   - Every record found at n ≥ 172 came from a refined candidate:
+     - [[172,4,21]], [[176,4,22]], [[180,6,21]], [[184,6,22]], [[200,4,23]], [[210,6,23]], [[210,10,22]] and
+       [[210,74,3]];
+     - in the [[172,4]], [[180,6]] and [[184,6]] cells, every code the census ranked first had failed.
+   - Final sweep: with every threshold raised to our bundled codes, all 3,698 connected k ≥ 4 survivors still above
+     threshold (n = 168–210) were refined again. None survives, so no k ≥ 4 candidate is left open at the n searched.
+4. **Certification** (`cert_open.py`):
+   - C branch and bound (`qcode.c`) and the independent numba search (`dfs_numba.py`), both with the fractional-cover
+     bound.
+   - Normal mode searches at W = ub − 1 and steps down if it finds a lighter logical.
+   - Lower-bound mode (`"lb"`) searches at W = T only. That proves a record (T + 1 ≤ d ≤ checked witness weight) with
+     one search when the bound is 2 or more above T. A record with d_lb < d_ub is then pinned by a run at W = d_ub − 1;
+     [[184,6,22]] was pinned this way.
+   - Every split part of both engines is checkpointed in `logs/ldpc/cert_parts.jsonl` and reused after a restart.
+5. **Bundle:** `add_to_bundle_general.py` re-derives k and a weight-d witness. `verify.py` rebuilds H_X and H_Z
+   from the group data and checks H_X H_Zᵀ = 0, k and the witness.
 
-  - [[160,10,18]] (kd²/n 20.3) was our best until [[168,12,18]], below.
-  - In the [[160,6]] cell the first code tried had d = 18, which only ties the board; the second reached 19.
-  - [[152,4,20]] was certified after a container restart had stopped the first attempt (about 5 + 7 minutes on 4 cores).
-  - [[158,2,≤21]] fails: its three codes have d = 20, 20 and 19, none beating our [[144,2,20]]. The fallback
-    [[160,2,≤21]] fails too: its five codes have d = 19 or 20. All six Pareto cells of n = 152–160 are settled.
-- **Exhaustive pass, n = 162–170** (10 groups, 41,642,031 codes, 10.8 CPU-hours; 6,809 survivors, 36 disconnected):
-  - Seven Pareto cells: [[162,2,≤21]], [[164,2,≤22]], [[168,4,≤21]], [[168,8,≤20]], [[168,12,≤18]], [[168,18,≤16]]
-    and [[168,22,≤12]]. Z₂ × Z₄₁ adds only k = 2 codes; its [[164,2,≤22]] hides [[168,2,≤22]].
-  - Z₂ × Z₄₁ can only give k ∈ {2, 4} or k ≥ 42 (the nontrivial 2-cyclotomic classes of Z₄₁ have size 20), so the
-    n = 168 cells with k ≥ 8 were final before that group finished.
-  - **Three new records**, exact by both engines with an independently checked witness:
+### 7.4 What did not work
 
-| code | A, B | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
-|---|---|---|---|---|---|
-| [[168,8,20]] | Z₄ × Z₃ × Z₇: A = 1 + z + xyz⁴ + x²yz², B = 1 + yz³ + x²z⁶ + x³z | 19.0 | 18 | [[186,10,20]] (w8) | 1.2e+09 / 1.2e+09 |
-| [[168,12,18]] | Z₂ × Z₂ × Z₃ × Z₇: A = 1 + yu + xu³ + xyzu⁶, B = 1 + yu² + xu⁶ + xyz²u⁵ | 23.1 | 16 | [[180,12,18]] (w8) | 7.9e+07 / 7.8e+07 |
-| [[168,22,12]] | Z₂ × Z₂ × Z₃ × Z₇: A = 1 + zu + yu + xz, B = 1 + zu³ + yzu⁶ + xyu | 18.9 | 10 | [[178,24,13]] (w8) | 2.9e+04 / 2.8e+04 |
+- **Census bounds are optimistic at large n.**
+  - Of 87 weight-8 codes put through certification, 44 are records: the 37 bundled and the 7 dominated ones above.
+  - Every one of the other 43 had a lighter logical than its census bound: by 1 for 21 codes, by 2 for 19, by 3 for 2
+    and by 4 for 1.
+  - The refinement step (§7.3) removed most of this waste from n = 172 on.
+- **k = 2 cells were not certified from n = 158 on.** All 14 k = 2 codes tried at n = 158–164 had d ≤ 20, against
+  census bounds of 21–22. Searches at W ≥ 21 cost hours per code.
+- **Container restarts** came every 1–4 hours. Each lost the jobs in progress until the census was split into saved
+  parts and the certification searches checkpointed.
+- **CPU priority.** Each background job ran in its own scheduler autogroup, so `nice` on the census did not apply
+  against certification. Setting the census autogroups' nice value (`/proc/PID/autogroup`) fixed this. Before the fix,
+  certification got about a third of the CPU.
 
-  - [[168,12,18]] (kd²/n 23.1) was our best until [[180,14,18]], below.
-  - Its bound held only on the second code tried; the first had d = 14, four below its census bound of 18.
-  - [[168,18,≤16]] fails: its one code at the bound has d = 14, which only ties the board.
-  - Census bounds at n ≈ 168 and k ≥ 12 can be off by up to 4, so cells need several codes tried.
-  - [[168,8,20]] beats the board by 2; its first and only candidate code held at W = 19 in both engines.
-  - [[168,4,≤21]] fails: its one code has d = 20, which ties the board and our [[152,4,20]].
-  - The k = 2 cells fail. Each needed d ≥ 21 to beat our [[144,2,20]]:
-    - [[162,2,≤21]]: three codes, with d = 19, 20 and 18;
-    - [[164,2,≤22]]: three codes, each with d = 20.
-  - With [[164,2]] failed, [[168,2,≤22]] (board needs d > 21) becomes a Pareto cell; it is not attempted:
-    - every k = 2 bound at n ≥ 158 has been 1–3 too high (14 codes, none certified);
-    - a W = 21 search at n = 168 costs hours per code.
-  - Search cost at these sizes: a [[164,2]] code at W = 21 took about 1–2 hours on 4 cores to find its weight-20
-    logical.
-  - Earlier runs here were slower than they needed to be. Each background job sat in its own scheduler autogroup,
-    so the census's `nice 10` did not apply against the certification jobs. Raising the census autogroups' nice
-    value fixed this (/proc/PID/autogroup).
-- **Exhaustive passes, n = 172–200** (from n = 182 on, groups are split into 8 saved parts, `census8.py --nparts`):
-  - n = 172–180: complete (8 groups, 65,437,568 codes, 197,163 survivors, 25.4 CPU-hours).
-  - n = 182–190: complete. n = 192–200 and n = 202–210: running.
-  - Refining the finished parts (Z₄ × Z₂₅ parts 0–3, Z₃ × Z₅ × Z₇ part 0) leaves:
-    - [[210,10,≤22]]: 2 codes;
-    - [[210,8,≤22]]: 42 codes;
-    - [[210,6,≤23]]: 13 codes;
-    - [[200,4,≤23]]: 182 codes.
-    [[200,6]] and [[200,8]] keep no code.
-  - **[[210,10,22]] over Z₃ × Z₅ × Z₇**, exact by both engines (W = 21: C 7.2e+09, numba 7.3e+09 nodes) with a
-    checked witness. A = 1 + y + y³z + xy³z⁴, B = 1 + y²z³ + xy³z³ + x²y²z⁵.
-    - Board needs d > 21; nearest board code [[224,14,22]] (w8); kd²/n 23.0.
-    - Provisional: groups at n ≤ 210 are still running, and one could dominate it.
-  - [[210,8]] over Z₃ × Z₅ × Z₇ (A = [0,1,10,55], B = [0,2,74,85] as group indices) is exact at d = 22 by both engines
-    (7.2e+09 / 7.1e+09 nodes).
-    - It beats the board's d = 21, but our own [[210,10,22]] dominates it, so it is not bundled.
-    - The cell had been queued before that record existed.
-  - **[[210,6,23]] over Z₃ × Z₅ × Z₇**, the first d = 23 weight-8 code certified here. Lower-bound mode at W = 22:
-    C 2.7e+10 nodes (1.5 h), numba 2.7e+10 nodes (2.2 h), both with per-part checkpoints; checked witness of weight
-    23. A = 1 + z + xz⁴ + xyz³, B = 1 + y²z + x²y + x²y⁴z².
-    - The board needs d > 22, and it beats our [[184,6,22]]. Nearest board code [[216,6,23]] (w8); kd²/n 15.1.
-    - Provisional, like [[210,10,22]].
-  - Queued next: [[200,4,≤23]] (W = 22; it needs d = 23 to beat our [[176,4,22]]).
-  - Complete so far:
-    - n = 178 (Z₈₉), n = 188 (Z₂ × Z₄₇) and n = 190 (Z₅ × Z₁₉): only k = 2 cells, bounded 1–2 above the board's
-      d = 21–22. They are not certified, for the reason given above.
-    - n = 180 (Z₂ × Z₃ × Z₃ × Z₅ and Z₂ × Z₉ × Z₅, 25.4M codes, 137,180 survivors).
-    - n = 176 (Z₈ × Z₁₁, Z₄ × Z₂ × Z₁₁, Z₂³ × Z₁₁): its only new cells are [[176,4,≤22]] and [[176,6,≤21]].
-  - **One new record:** [[180,14,18]] over Z₂ × Z₃ × Z₃ × Z₅, exact by both engines (C 5.8e+07, numba 6.0e+07 nodes)
-    with an independently checked witness.
-    - A = 1 + z + yu + xyu⁴, B = 1 + zu + y²u⁴ + xy²z²u⁴ (x² = y³ = z³ = u⁵ = 1).
-    - Board needs d > 17; nearest board code [[186,14,18]] (w8); kd²/n = 25.2, the highest of any code we have
-      certified.
-    - It is final:
-      - all n = 176 groups are done, and none dominates it;
-      - Z₂ × Z₄₃ (n = 172) can only give k ∈ {2, 4} or k ≥ 30;
-      - Z₃ × Z₂₉ (n = 174) can only give k ∈ {2, 6} or k ≥ 58.
-  - Failures, code by code:
-    - [[180,16,≤17]]: d = 16;
-    - [[180,12,≤19]]: two codes, both d = 18;
-    - [[180,10,≤20]]: five codes, all d = 18;
-    - [[176,6,≤21]]: d = 20, which ties our [[168,8,20]].
-  - Census-ranked candidates fail:
-    - [[172,4,≤21]]: three codes, each d = 20;
-    - [[186,16,≤18]]: d = 17;
-    - [[184,6,≤22]]: three codes, each d = 20;
-    - [[188,4,≤23]]: d ≤ 20, then d ≤ 21.
-  - **Refinement step** (`refine_cells.py`):
-    - Every connected survivor of a k ≥ 4 cell is re-searched with 20,000 random information sets, stopping as soon
-      as a logical of weight ≤ T appears.
-    - Validation:
-      - it drops every code of the failed [[180,10]], [[180,12]], [[180,16]] and [[176,6]] cells;
-      - it drops the three [[184,6]] codes shown above to have d = 20;
-      - 200,000 rounds change none of the bounds it keeps.
-    - Codes left above the board:
-      - [[172,4]]: 16 codes, bound 21;
-      - [[176,4]]: 5 codes, bound 22;
-      - [[180,6]]: 1 code, bound 21;
-      - [[184,6]]: 96 codes, bound 22 for one and 21 for the rest;
-      - [[188,4]]: 362 codes, bound 22.
-  - **Lower-bound mode** (`cert_open.py`, cell flag "lb"):
-    - Both engines search at W = T only. If neither finds a logical of weight ≤ T, the code is a record with
-      T + 1 ≤ d ≤ (weight of a checked witness).
-    - Test on [[144,8,17]]: T = 16 gives d_lb = d_ub = 17; T = 17 finds the weight-17 logical.
-  - **New record from the refined candidates:** [[180,6,21]] over Z₂ × Z₉ × Z₅, exact by both engines with an
-    independently checked witness.
-    - A = 1 + y + y³z + xy⁷z⁴, B = 1 + y⁴ + xyz + xy⁶z³.
-    - W = 20 searches: C 3.5e+09 nodes (11 min), numba 3.7e+09 nodes (17 min).
-    - Board needs d > 20; nearest board code [[186,6,21]] (w8); kd²/n 14.7.
-  - **Second record from the refined candidates:** [[172,4,21]] over Z₂ × Z₄₃, exact by both engines with an
-    independently checked witness.
-    - A = 1 + y + y³ + y⁹, B = 1 + y⁵ + xy¹⁶ + xy³⁰.
-    - W = 20 searches: C 4.1e+09 nodes, numba 4.2e+09 nodes.
-    - Board needs d > 20; nearest board code [[176,4,21]] (w8); kd²/n 10.3.
-    - All three census-ranked [[172,4]] codes had d = 20.
-  - **Third record from the refined candidates:** [[176,4,22]] over Z₄ × Z₂ × Z₁₁, exact by both engines with an
-    independently checked witness.
-    - A = 1 + z + yz³ + xz⁴, B = 1 + yz⁴ + xyz⁵ + x²yz⁹.
-    - W = 21 searches: C 1.2e+10 nodes (40 min), numba 1.2e+10 nodes (51 min).
-    - It beats the board's own [[176,4,21]] (board needs d > 21); nearest board code [[192,4,22]] (w8);
-      kd²/n 11.0.
-  - **Fourth record from the refined candidates:** [[184,6,22]] over Z₄ × Z₂₃.
-    - A = 1 + xy + x²y⁵ + x³y⁸, B = 1 + xy⁵ + x²y²¹ + x³y⁴.
-    - Lower-bound mode at W = 20 gave 21 ≤ d ≤ 22. The exact run at W = 21 (C 1.4e+10, numba 1.4e+10 nodes, with
-      per-part checkpoints across a container restart) gives d = 22.
-    - Board needs d > 20, and it is not dominated by our [[180,6,21]]. Nearest board code [[208,6,22]] (w8);
-      kd²/n 15.8.
-  - n = 182–190 complete: 48 records (groups or parts), 54.1M codes, 189,969 survivors, 34.5 CPU-hours.
-    Z₇ × Z₁₃ (n = 182) adds only k = 2 codes and [[182,8,≤20]] codes, which our [[168,8,20]] dominates.
-  - [[188,4]] over Z₂ × Z₄₇ (A = 1 + y + y² + y⁸, B = 1 + y⁴ + xy²² + xy³⁷) is exact at d = 22 by both engines
-    (W = 21: C 8.4e+09, numba 8.8e+09 nodes).
-    - It beats the board's [[188,4,21]].
-    - It is dominated by our [[176,4,22]], which was certified an hour earlier, so it is not added to the bundle.
-    - Its cell threshold had been set before that code existed.
-  - Not attempted: every k = 2 cell.
-- **Sampled pass, n = 122–240** (24 groups, 15 minutes each, `census_w8_sample.jsonl`):
-  - Most survivors are k = 2 codes whose bounds sit 1–4 above the board's d = 25 at n ≈ 230. At that size
-    random-search bounds are unreliable, and certification costs hours per code.
-  - The five cheapest Pareto cells (bound one above the board threshold, d ≤ 20) were certified with `cert_open.py`,
-    trying up to three codes per cell (`cert_w8s.log`).
-  - **Three records over Z₂ × Z₂ × Z₁₉**, exact by both engines with an independently checked witness. All three
-    were later superseded by our own n = 144–148 codes (\*):
+### 7.5 Open
 
-| code | A, B (x² = y² = 1, z¹⁹ = 1) | kd²/n | board needs d > | nearest board code with k′ ≥ k, d′ ≥ d (w ≤ 8) | nodes C / numba |
-|---|---|---|---|---|---|
-| [[152,2,20]]* | A = 1 + z + z³ + yz¹⁶, B = 1 + z⁵ + yz¹¹ + xz⁷ | 5.3 | 19 | [[160,4,20]] (w8) | 1.4e+09 / 1.4e+09 |
-| [[152,4,19]]* | A = 1 + z + yz² + yz¹⁶, B = 1 + z⁴ + yz¹² + xyz⁶ | 9.5 | 18 | [[160,4,19]] (w8) | 4.5e+08 / 4.4e+08 |
-| [[152,6,18]]* | A = 1 + yz + xz³ + xyz⁸, B = 1 + yz⁴ + xz¹³ + xyz⁵ | 12.8 | 17 | [[156,8,18]] (w8) | 1.2e+08 / 1.2e+08 |
-
-  - \* Superseded by our own [[144,2,20]], [[148,4,19]] and [[144,6,18]] (exhaustive pass, above) and removed from
-    the bundle.
-  - **Two cells failed, both over Z₉ × Z₃ × Z₃.** All three codes tried in each cell found a lighter logical at the
-    first step:
-    - [[162,6]]: bound 19, but each code has d = 18, which only ties the board;
-    - [[162,10]]: bound 17, but each code has d = 15, below the board's 16.
-  - Lesson: at n ≈ 160, census bounds overstated d by 1–2 in two cells out of five.
-  - The remaining sampled cells (n = 184–238, d = 21–29) would take hours to days each and are not attempted.
+- The other 21 abelian groups at n = 192–210, and every n > 210.
+- The k = 2 cells from n = 158 on: about 900,000 survivors still above threshold (before the connectivity filter), 84%
+  of them at n = 200–210 with bounds up to 27 against T = 24. All 14 k = 2 codes tried at n = 158–164 failed, so most
+  are expected to fail too; each search at W ≥ 21 costs hours.
+- Circuit-level distance and logical error rate for these codes (task #9) are not done.
