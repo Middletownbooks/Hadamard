@@ -104,6 +104,7 @@ if __name__ == '__main__':
     ap.add_argument('--board', default='logs/ldpc/board_20261208.json')
     ap.add_argument('--out', default='logs/ldpc/census_w8.jsonl')
     ap.add_argument('--nparts', type=int, default=1, help='exhaustive: split each group into this many saved parts')
+    ap.add_argument('--parts', type=int, nargs='*', default=None, help='with --nparts: run only these part indices')
     o = ap.parse_args()
     done, parts_done = set(), set()
     if os.path.exists(o.out):
@@ -120,7 +121,7 @@ if __name__ == '__main__':
     groups.sort(key=lambda q: -int(np.prod(q)))
     if o.nparts > 1 and o.mode == 'exhaustive':
         jobs = [(q, (i, o.nparts)) for q in groups for i in range(o.nparts)
-                if (q, o.mode, (i, o.nparts)) not in parts_done]
+                if (q, o.mode, (i, o.nparts)) not in parts_done and (o.parts is None or i in o.parts)]
     else:
         jobs = [(q, None) for q in groups]
     from multiprocessing import Pool
