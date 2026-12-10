@@ -101,9 +101,9 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 34 exact records in the board's w ≤ 8 cell, at n = 104–210 [M]** (§7). Weight 7 adds none (§5).
-   - All 34 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 42 codes.
-     [[210,10,22]] is provisional until the n ≤ 210 census finishes.
+7. **Weight 8 adds 35 exact records in the board's w ≤ 8 cell, at n = 104–210 [M]** (§7). Weight 7 adds none (§5).
+   - All 35 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 43 codes.
+     [[210,10,22]] and [[210,6,23]] are provisional until the n ≤ 210 census finishes.
    - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[160,10,18]] at 20.3.
    - Running: exhaustive passes at n = 162–180 (§7).
 
@@ -392,6 +392,12 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     (7.2e+09 / 7.1e+09 nodes).
     - It beats the board's d = 21, but our own [[210,10,22]] dominates it, so it is not bundled.
     - The cell had been queued before that record existed.
+  - **[[210,6,23]] over Z₃ × Z₅ × Z₇**, the first d = 23 weight-8 code certified here. Lower-bound mode at W = 22:
+    C 2.7e+10 nodes (1.5 h), numba 2.7e+10 nodes (2.2 h), both with per-part checkpoints; checked witness of weight
+    23. A = 1 + z + xz⁴ + xyz³, B = 1 + y²z + x²y + x²y⁴z².
+    - The board needs d > 22, and it beats our [[184,6,22]]. Nearest board code [[216,6,23]] (w8); kd²/n 15.1.
+    - Provisional, like [[210,10,22]].
+  - Queued next: [[200,4,≤23]] (W = 22; it needs d = 23 to beat our [[176,4,22]]).
   - Complete so far:
     - n = 178 (Z₈₉), n = 188 (Z₂ × Z₄₇) and n = 190 (Z₅ × Z₁₉): only k = 2 cells, bounded 1–2 above the board's
       d = 21–22. They are not certified, for the reason given above.
