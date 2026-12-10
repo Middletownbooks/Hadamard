@@ -101,8 +101,8 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 32 exact records in the board's w ≤ 8 cell, at n = 104–180 [M]** (§7). Weight 7 adds none (§5).
-   - All 32 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 40 codes.
+7. **Weight 8 adds 33 exact records in the board's w ≤ 8 cell, at n = 104–184 [M]** (§7). Weight 7 adds none (§5).
+   - All 33 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 41 codes.
    - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[160,10,18]] at 20.3.
    - Running: exhaustive passes at n = 162–180 (§7).
 
@@ -376,7 +376,7 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     value fixed this (/proc/PID/autogroup).
 - **Exhaustive passes, n = 172–200** (from n = 182 on, groups are split into 8 saved parts, `census8.py --nparts`):
   - n = 172–180: complete (8 groups, 65,437,568 codes, 197,163 survivors, 25.4 CPU-hours).
-  - n = 182–190: Z₇ × Z₁₃ and Z₂ × Z₂ × Z₂₃ remain. n = 192–200: running.
+  - n = 182–190: complete. n = 192–200 and n = 202–210: running.
   - Complete so far:
     - n = 178 (Z₈₉), n = 188 (Z₂ × Z₄₇) and n = 190 (Z₅ × Z₁₉): only k = 2 cells, bounded 1–2 above the board's
       d = 21–22. They are not certified, for the reason given above.
@@ -435,9 +435,14 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
     - W = 21 searches: C 1.2e+10 nodes (40 min), numba 1.2e+10 nodes (51 min).
     - It beats the board's own [[176,4,21]] (board needs d > 21); nearest board code [[192,4,22]] (w8);
       kd²/n 11.0.
-  - **[[184,6]] over Z₄ × Z₂₃ is a record with 21 ≤ d ≤ 22** (lower-bound mode, W = 20: C 3.4e+09, numba 3.5e+09
-    nodes; checked witness of weight 22). An exact W = 21 run is queued; it enters the bundle once d is pinned and
-    the last n = 182 group has finished.
+  - **Fourth record from the refined candidates:** [[184,6,22]] over Z₄ × Z₂₃.
+    - A = 1 + xy + x²y⁵ + x³y⁸, B = 1 + xy⁵ + x²y²¹ + x³y⁴.
+    - Lower-bound mode at W = 20 gave 21 ≤ d ≤ 22. The exact run at W = 21 (C 1.4e+10, numba 1.4e+10 nodes, with
+      per-part checkpoints across a container restart) gives d = 22.
+    - Board needs d > 20, and it is not dominated by our [[180,6,21]]. Nearest board code [[208,6,22]] (w8);
+      kd²/n 15.8.
+  - n = 182–190 complete: 48 records (groups or parts), 54.1M codes, 189,969 survivors, 34.5 CPU-hours.
+    Z₇ × Z₁₃ (n = 182) adds only k = 2 codes and [[182,8,≤20]] codes, which our [[168,8,20]] dominates.
   - [[188,4]] over Z₂ × Z₄₇ (A = 1 + y + y² + y⁸, B = 1 + y⁴ + xy²² + xy³⁷) is exact at d = 22 by both engines
     (W = 21: C 8.4e+09, numba 8.8e+09 nodes).
     - It beats the board's [[188,4,21]].

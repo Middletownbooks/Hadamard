@@ -7,3 +7,4 @@
 23:34 pinning [[184,6]] Z4xZ23 exactly (W = 21; d in [21,22])
 23:47 container restart (23:47) lost the [[184,6]] pin run; restarting
 00:54 container restart (00:53) lost the [[184,6]] pin run; restarting with per-part checkpoints (logs/ldpc/cert_parts.jsonl)
+{"cell": [184, 6], "n": 184, "k": 6, "group": "Z4xZ23", "qs": [4, 23], "A": [0, 24, 51, 77], "B": [0, 28, 67, 73], "ub_start": 22, "T": 20, "steps": [{"engine": "C", "W": 21, "nodes": 13745107088, "secs": 2651.1, "none": true}, {"engine": "numba", "W": 21, "none": true, "nodes": 13778025688, "secs": 3589.2}], "ub_final": 22, "witness_ok": true, "d_exact": 22, "record": true}
