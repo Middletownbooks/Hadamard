@@ -101,8 +101,9 @@ Date: 2026-12-08. Branch `claude/focused-planck-j1645f`. Follows `report/ldpc_sc
    - Submitting the codes (a pull request to unitaryfoundation/qldpc-challenge) is the user's decision. It needs
      GitHub access outside this session's repository scope.
 
-7. **Weight 8 adds 33 exact records in the board's w ≤ 8 cell, at n = 104–184 [M]** (§7). Weight 7 adds none (§5).
-   - All 33 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 41 codes.
+7. **Weight 8 adds 34 exact records in the board's w ≤ 8 cell, at n = 104–210 [M]** (§7). Weight 7 adds none (§5).
+   - All 34 are in `pub/qldpc/codes.json`, with `check_weight` 8. `verify.py` passes all 42 codes.
+     [[210,10,22]] is provisional until the n ≤ 210 census finishes.
    - Best kd²/n among them: [[180,14,18]] at 25.2, then [[168,12,18]] at 23.1 and [[160,10,18]] at 20.3.
    - Running: exhaustive passes at n = 162–180 (§7).
 
@@ -377,6 +378,16 @@ The census itself rediscovers [[72,12,6]], [[90,8,10]], [[144,12,12]], [[98,6,12
 - **Exhaustive passes, n = 172–200** (from n = 182 on, groups are split into 8 saved parts, `census8.py --nparts`):
   - n = 172–180: complete (8 groups, 65,437,568 codes, 197,163 survivors, 25.4 CPU-hours).
   - n = 182–190: complete. n = 192–200 and n = 202–210: running.
+  - Refining the finished parts (Z₄ × Z₂₅ parts 0–3, Z₃ × Z₅ × Z₇ part 0) leaves:
+    - [[210,10,≤22]]: 2 codes;
+    - [[210,8,≤22]]: 42 codes;
+    - [[210,6,≤23]]: 13 codes;
+    - [[200,4,≤23]]: 182 codes.
+    [[200,6]] and [[200,8]] keep no code.
+  - **[[210,10,22]] over Z₃ × Z₅ × Z₇**, exact by both engines (W = 21: C 7.2e+09, numba 7.3e+09 nodes) with a
+    checked witness. A = 1 + y + y³z + xy³z⁴, B = 1 + y²z³ + xy³z³ + x²y²z⁵.
+    - Board needs d > 21; nearest board code [[224,14,22]] (w8); kd²/n 23.0.
+    - Provisional: groups at n ≤ 210 are still running, and one could dominate it.
   - Complete so far:
     - n = 178 (Z₈₉), n = 188 (Z₂ × Z₄₇) and n = 190 (Z₅ × Z₁₉): only k = 2 cells, bounded 1–2 above the board's
       d = 21–22. They are not certified, for the reason given above.
