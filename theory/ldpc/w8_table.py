@@ -51,8 +51,11 @@ def main():
         if r:
             c_nodes = [s['nodes'] for s in r['steps'] if s['engine'] == 'C' and s.get('none')]
             n_nodes = [s['nodes'] for s in r['steps'] if s['engine'] == 'numba' and s.get('none')]
+            brute = any(s['engine'] == 'bruteforce_xcheck' and s.get('none') for s in r['steps'])
             if c_nodes and n_nodes:
                 nodes = f'{c_nodes[-1]:.1e} / {n_nodes[-1]:.1e}'.replace('e+0', 'e+')
+            elif c_nodes and brute:
+                nodes = f'{c_nodes[-1]} / brute force (k > 62)'
         T = max([b['d'] for b in board if b['n'] <= n and b['k'] >= k] or [0])
         dom = sorted([b for b in board if b['k'] >= k and b['d'] >= d], key=lambda b: (b['n'], -b['k'], -b['d']))
         near = f"[[{dom[0]['n']},{dom[0]['k']},{dom[0]['d']}]]" if dom else 'none'
